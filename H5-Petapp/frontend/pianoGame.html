@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>宠物钢琴块 - 伴宠</title>
+    <style>
+        /* ========== 全局样式变量定义 ========== */
+        :root {
+            --primary-color: #FFD6D0;
+            --primary-dark: #FFB5AD;
+            --primary-light: #FFEEE9;
+            --bg-gradient-start: #FFD6D0;
+            --bg-gradient-end: #d4efdf;
+            --text-color: #333333;
+            --text-light: #999999;
+            --card-bg: #FFFFFF;
+            --block-bg: #ffe9e6;
+            --border-color: #FFE4DF;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow: 0 4px 20px rgba(255, 214, 208, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ========== 顶部导航栏 ========== */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--bg-gradient-end));
+            padding: 15px;
+            padding-top: calc(15px + env(safe-area-inset-top));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .close-btn {
+            width: 36px;
+            height: 36px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .close-btn:active {
+            transform: scale(0.9);
+            background: rgba(255,255,255,0.8);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-spacer {
+            width: 36px;
+        }
+
+        /* ========== 游戏状态栏 ========== */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .status-left, .status-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .lives-container {
+            display: flex;
+            gap: 4px;
+        }
+
+        .life-heart {
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .life-heart.lost {
+            opacity: 0.2;
+            transform: scale(0.8);
+        }
+
+        .life-heart.losing {
+            animation: heartBeat 0.5s ease;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.3); }
+            50% { transform: scale(0.8); }
+            75% { transform: scale(1.1); }
+        }
+
+        .speed-btn {
+            background: var(--primary-color);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .speed-btn:active {
+            transform: scale(0.95);
+            background: var(--primary-dark);
+        }
+
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .status-label {
+            font-size: 10px;
+            color: var(--text-light);
+        }
+
+        .status-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        /* ========== 游戏区域 ========== */
+        .game-container {
+            position: relative;
+            height: calc(100vh - 250px);
+            margin: 0 10px;
+            background: linear-gradient(180deg, var(--block-bg) 0%, #fff5f5 100%);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .tracks-container {
+            display: flex;
+            height: 100%;
+        }
+
+        .track {
+            flex: 1;
+            position: relative;
+            border-right: 1px solid var(--border-color);
+            background: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,214,208,0.2) 100%);
+        }
+
+        .track:last-child {
+            border-right: none;
+        }
+
+        .judgment-line {
+            position: absolute;
+            bottom: 80px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #FF6B6B, #4ECDC4);
+            z-index: 10;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+        }
+
+        /* ========== 宠物方块样式（核心视觉改造） ========== */
+        .pet-block {
+            position: absolute;
+            width: 24%;
+            height: 80px;
+            background: var(--block-bg);
+            border-radius: var(--radius-md);
+            z-index: 5;
+            transition: top 0.016s linear;
+            box-shadow: 0 4px 15px rgba(255, 182, 173, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--border-color);
+        }
+
+        .pet-block .pet-emoji {
+            font-size: 48px;
+            line-height: 1;
+        }
+
+        .pet-block.hit {
+            animation: blockHit 0.3s ease forwards;
+        }
+
+        @keyframes blockHit {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); background: #fff; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .track.correct {
+            background: rgba(129, 199, 132, 0.4);
+        }
+
+        .track.wrong {
+            animation: trackShake 0.3s ease;
+        }
+
+        @keyframes trackShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* ========== 底部钢琴按键 ========== */
+        .piano-keys {
+            display: flex;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(180deg, #FFF 0%, #F0F0F0 100%);
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .piano-key {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            background: linear-gradient(180deg, #FFF 0%, #E8E8E8 100%);
+            border: none;
+            border-right: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .piano-key:last-child {
+            border-right: none;
+        }
+
+        .piano-key:active, .piano-key.pressed {
+            background: linear-gradient(180deg, var(--primary-light) 0%, var(--primary-color) 100%);
+            transform: scale(0.95);
+        }
+
+        .piano-key .key-label {
+            font-size: 24px;
+        }
+
+        /* ========== 游戏开始界面 ========== */
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .start-screen.hidden {
+            display: none;
+        }
+
+        .game-logo {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: logoBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes logoBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .game-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 10px;
+        }
+
+        .game-subtitle {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 40px;
+        }
+
+        .start-btn {
+            width: 80%;
+            max-width: 280px;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: all 0.2s;
+        }
+
+        .start-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 10px rgba(255, 181, 173, 0.5);
+        }
+
+        /* ========== 游戏结算弹窗 ========== */
+        .result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .result-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .result-modal {
+            width: 90%;
+            max-width: 320px;
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transform: scale(0.9);
+            transition: all 0.3s;
+        }
+
+        .result-overlay.show .result-modal {
+            transform: scale(1);
+        }
+
+        .result-header {
+            padding: 30px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary-color), var(--bg-gradient-end));
+        }
+
+        .result-icon {
+            font-size: 60px;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .result-content {
+            padding: 25px;
+        }
+
+        .result-score {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: var(--text-light);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+
+        .result-reward {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-color);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:active {
+            background: var(--primary-dark);
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-light);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ========== 判定提示文字 ========== */
+        .judgment-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            z-index: 50;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .judgment-text.show {
+            animation: judgmentPop 0.5s ease forwards;
+        }
+
+        @keyframes judgmentPop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            30% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1) translateY(-30px); }
+        }
+
+        /* ========== 得分飘字 ========== */
+        .score-popup {
+            position: fixed;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            pointer-events: none;
+            animation: scoreFloat 0.8s ease-out forwards;
+            z-index: 60;
+        }
+
+        @keyframes scoreFloat {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1.2); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 游戏开始界面 -->
+    <div class="start-screen" id="startScreen">
+        <div class="game-logo">🎹</div>
+        <h1 class="game-title">宠物钢琴块</h1>
+        <p class="game-subtitle">跟随《小星星》的旋律，点击钢琴键</p>
+        <button class="start-btn" onclick="startGame()">开始演奏</button>
+    </div>
+
+    <!-- 主游戏界面 -->
+    <div class="game-screen" id="gameScreen" style="display: none;">
+        <!-- 顶部导航栏 -->
+        <div class="header">
+            <div class="close-btn" onclick="goBack()">✕</div>
+            <div class="header-title">
+                <span>🎹</span>
+                <span>小星星</span>
+            </div>
+            <div class="header-spacer"></div>
+        </div>
+
+        <!-- 游戏状态栏 -->
+        <div class="status-bar">
+            <div class="status-left">
+                <div class="lives-container" id="livesContainer">
+                    <span class="life-heart">❤️</span>
+                    <span class="life-heart">❤️</span>
+                    <span class="life-heart">❤️</span>
+                    <span class="life-heart">❤️</span>
+                    <span class="life-heart">❤️</span>
+                </div>
+                <button class="speed-btn" id="speedBtn" onclick="toggleSpeed()">1.0x</button>
+            </div>
+            <div class="status-right">
+                <div class="status-item">
+                    <span class="status-label">进度</span>
+                    <span class="status-value" id="progressValue">0%</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">得分</span>
+                    <span class="status-value" id="scoreValue">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏区域 -->
+        <div class="game-container" id="gameContainer">
+            <div class="tracks-container" id="tracksContainer">
+                <div class="track" data-track="0"></div>
+                <div class="track" data-track="1"></div>
+                <div class="track" data-track="2"></div>
+                <div class="track" data-track="3"></div>
+            </div>
+            <div class="judgment-line"></div>
+        </div>
+
+        <!-- 判定提示 -->
+        <div class="judgment-text" id="judgmentText">PERFECT</div>
+
+        <!-- 底部钢琴按键 -->
+        <div class="piano-keys" id="pianoKeys">
+            <button class="piano-key" data-track="0">
+                <span class="key-label">🎹</span>
+            </button>
+            <button class="piano-key" data-track="1">
+                <span class="key-label">🎹</span>
+            </button>
+            <button class="piano-key" data-track="2">
+                <span class="key-label">🎹</span>
+            </button>
+            <button class="piano-key" data-track="3">
+                <span class="key-label">🎹</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 结算弹窗 -->
+    <div class="result-overlay" id="resultOverlay">
+        <div class="result-modal">
+            <div class="result-header">
+                <div class="result-icon" id="resultIcon">🎹</div>
+                <div class="result-title" id="resultTitle">演奏结束</div>
+            </div>
+            <div class="result-content">
+                <div class="result-score" id="finalScore">0</div>
+                <div class="result-label">最终得分</div>
+                <div class="result-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="hitCount">0</div>
+                        <div class="stat-label">命中</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="missCount">0</div>
+                        <div class="stat-label">错过</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="maxCombo">0</div>
+                        <div class="stat-label">最高连击</div>
+                    </div>
+                </div>
+                <div class="result-reward" id="resultReward">+0 贝壳</div>
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="restartGame()">再玩一次</button>
+                    <button class="btn-secondary" onclick="goBack()">返回</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 游戏配置 ==========
+        const GAME_CONFIG = {
+            // 速度等级配置（像素/帧）
+            speeds: {
+                '1.0x': 2,
+                '1.5x': 3,
+                '2.0x': 4
+            },
+            speedLevels: ['1.0x', '1.5x', '2.0x'],
+            currentSpeedLevel: 0,
+            
+            // 游戏参数
+            blockHeight: 80,           // 宠物方块高度
+            judgmentLineOffset: 80,    // 判定线距底部距离
+            perfectRange: 20,          // 完美判定范围（像素）
+            goodRange: 40,             // 良好判定范围
+            
+            // 计分
+            perfectScore: 10,
+            goodScore: 5,
+            
+            // 生命值
+            maxLives: 5,
+            
+            // 8种治愈宠物emoji
+            pets: ['🐰', '🐶', '🦊', '🐻', '🐯', '🐨', '🐱', '🐼']
+        };
+
+        // ========== 《小星星》简谱配置 ==========
+        // 格式: [轨道(0-3), 间隔时间(毫秒)]
+        const TWINKLE_TWINKLE = [
+            [0, 0], [0, 500], [2, 1000], [2, 1500], [1, 2000], [1, 2500], [0, 3000],
+            [2, 3500], [2, 4000], [1, 4500], [1, 5000], [0, 5000], [2, 5500],
+            [0, 6000], [0, 6500], [2, 7000], [2, 7500], [1, 8000], [1, 8500],
+            [0, 9000], [2, 9500], [2, 10000], [1, 10500], [1, 11000], [0, 11000],
+            [2, 11500]
+        ];
+
+        // ========== 游戏状态 ==========
+        let gameState = {
+            isPlaying: false,
+            score: 0,
+            lives: GAME_CONFIG.maxLives,
+            combo: 0,
+            maxCombo: 0,
+            hitCount: 0,
+            missCount: 0,
+            blocks: [],
+            currentBlockIndex: 0,
+            lastNoteTime: 0,
+            gameStartTime: 0,
+            animationId: null,
+            currentSpeed: GAME_CONFIG.speeds['1.0x']
+        };
+
+        // ========== 音频上下文 ==========
+        let audioContext = null;
+
+        // ========== 初始化音频 ==========
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+                console.log('Web Audio API not supported');
+            }
+        }
+
+        // ========== 播放钢琴音效 ==========
+        function playPianoSound(track) {
+            if (!audioContext) return;
+
+            // 4个轨道的音高 (C4, D4, E4, F4)
+            const frequencies = [261.63, 293.66, 329.63, 349.23];
+            const freq = frequencies[track];
+
+            // 创建振荡器
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.setValueAtTime(freq, audioContext.currentTime);
+            oscillator.type = 'sine';
+
+            gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.4);
+
+            // 添加泛音
+            if (Math.random() > 0.5) {
+                const osc2 = audioContext.createOscillator();
+                const gain2 = audioContext.createGain();
+                osc2.connect(gain2);
+                gain2.connect(audioContext.destination);
+                osc2.frequency.setValueAtTime(freq * 2, audioContext.currentTime);
+                osc2.type = 'sine';
+                gain2.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                osc2.start(audioContext.currentTime);
+                osc2.stop(audioContext.currentTime + 0.2);
+            }
+        }
+
+        // ========== 播放失败音效 ==========
+        function playFailSound() {
+            if (!audioContext) return;
+
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.setValueAtTime(150, audioContext.currentTime);
+            oscillator.type = 'sawtooth';
+
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        // ========== 切换速度 ==========
+        function toggleSpeed() {
+            GAME_CONFIG.currentSpeedLevel = (GAME_CONFIG.currentSpeedLevel + 1) % GAME_CONFIG.speedLevels.length;
+            const speedLabel = GAME_CONFIG.speedLevels[GAME_CONFIG.currentSpeedLevel];
+            gameState.currentSpeed = GAME_CONFIG.speeds[speedLabel];
+            document.getElementById('speedBtn').textContent = speedLabel;
+        }
+
+        // ========== 开始游戏 ==========
+        function startGame() {
+            // 隐藏开始界面，显示游戏界面
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen').style.display = 'block';
+
+            // 初始化游戏状态
+            initGame();
+
+            // 初始化音频
+            initAudio();
+
+            // 绑定钢琴按键事件
+            bindPianoEvents();
+
+            // 开始游戏循环
+            gameLoop();
+        }
+
+        // ========== 初始化游戏状态 ==========
+        function initGame() {
+            gameState = {
+                isPlaying: true,
+                score: 0,
+                lives: GAME_CONFIG.maxLives,
+                combo: 0,
+                maxCombo: 0,
+                hitCount: 0,
+                missCount: 0,
+                blocks: [],
+                currentBlockIndex: 0,
+                lastNoteTime: 0,
+                gameStartTime: Date.now(),
+                animationId: null,
+                currentSpeed: GAME_CONFIG.speeds[GAME_CONFIG.speedLevels[GAME_CONFIG.currentSpeedLevel]]
+            };
+
+            // 更新UI
+            updateUI();
+
+            // 清空游戏区域
+            clearBlocks();
+        }
+
+        // ========== 绑定钢琴按键事件 ==========
+        function bindPianoEvents() {
+            const keys = document.querySelectorAll('.piano-key');
+            keys.forEach(key => {
+                const track = parseInt(key.dataset.track);
+
+                // 触摸开始
+                key.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    handleKeyPress(track);
+                    key.classList.add('pressed');
+                });
+
+                // 触摸结束
+                key.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    key.classList.remove('pressed');
+                });
+
+                // 鼠标点击（PC端调试用）
+                key.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    handleKeyPress(track);
+                    key.classList.add('pressed');
+                });
+
+                key.addEventListener('mouseup', (e) => {
+                    key.classList.remove('pressed');
+                });
+            });
+        }
+
+        // ========== 处理按键点击 ==========
+        function handleKeyPress(track) {
+            if (!gameState.isPlaying) return;
+
+            // 播放音效
+            playPianoSound(track);
+
+            // 获取游戏区域高度
+            const container = document.getElementById('gameContainer');
+            const containerHeight = container.offsetHeight;
+            const judgmentLineY = containerHeight - GAME_CONFIG.judgmentLineOffset;
+
+            // 查找最近的宠物方块
+            let closestBlock = null;
+            let closestDistance = Infinity;
+
+            for (const block of gameState.blocks) {
+                if (block.track === track && !block.hit) {
+                    const blockCenterY = block.y + GAME_CONFIG.blockHeight / 2;
+                    const distance = Math.abs(blockCenterY - judgmentLineY);
+
+                    if (distance < closestDistance && distance < GAME_CONFIG.goodRange + 20) {
+                        closestDistance = distance;
+                        closestBlock = block;
+                    }
+                }
+            }
+
+            // 处理判定结果
+            if (closestBlock) {
+                closestBlock.hit = true;
+
+                if (closestDistance <= GAME_CONFIG.perfectRange) {
+                    // 完美判定
+                    gameState.score += GAME_CONFIG.perfectScore;
+                    gameState.combo++;
+                    gameState.hitCount++;
+                    showJudgment('PERFECT', '#FFD700');
+                    highlightTrack(track, 'correct');
+                } else {
+                    // 良好判定
+                    gameState.score += GAME_CONFIG.goodScore;
+                    gameState.combo++;
+                    gameState.hitCount++;
+                    showJudgment('GOOD', '#81C784');
+                    highlightTrack(track, 'correct');
+                }
+
+                // 更新最高连击
+                if (gameState.combo > gameState.maxCombo) {
+                    gameState.maxCombo = gameState.combo;
+                }
+
+                // 显示得分飘字
+                showScorePopup(closestBlock.track);
+
+                // 移除宠物方块
+                removeBlock(closestBlock);
+
+            } else {
+                // 空拍，扣生命
+                gameState.combo = 0;
+                highlightTrack(track, 'wrong');
+            }
+
+            // 更新UI
+            updateUI();
+        }
+
+        // ========== 高亮轨道 ==========
+        function highlightTrack(track, type) {
+            const trackElement = document.querySelector(`.track[data-track="${track}"]`);
+            trackElement.classList.add(type);
+            setTimeout(() => {
+                trackElement.classList.remove(type);
+            }, 300);
+        }
+
+        // ========== 显示判定文字 ==========
+        function showJudgment(text, color) {
+            const judgmentText = document.getElementById('judgmentText');
+            judgmentText.textContent = text;
+            judgmentText.style.color = color;
+            judgmentText.classList.remove('show');
+            void judgmentText.offsetWidth; // 触发重绘
+            judgmentText.classList.add('show');
+        }
+
+        // ========== 显示得分飘字 ==========
+        function showScorePopup(track) {
+            const popup = document.createElement('div');
+            popup.className = 'score-popup';
+            popup.textContent = `+${gameState.combo > 1 ? GAME_CONFIG.perfectScore + Math.floor(gameState.combo * 0.5) : GAME_CONFIG.perfectScore}`;
+            popup.style.left = (track * 25 + 12) + '%';
+            popup.style.bottom = '120px';
+            document.body.appendChild(popup);
+
+            setTimeout(() => {
+                popup.remove();
+            }, 800);
+        }
+
+        // ========== 游戏主循环 ==========
+        function gameLoop() {
+            if (!gameState.isPlaying) return;
+
+            const now = Date.now();
+            const elapsed = now - gameState.gameStartTime;
+
+            // 生成新的宠物方块
+            generateBlocks(elapsed);
+
+            // 更新宠物方块位置
+            updateBlocks();
+
+            // 检查碰撞
+            checkCollisions();
+
+            // 检查游戏结束
+            checkGameEnd();
+
+            // 更新进度
+            updateProgress();
+
+            // 继续循环
+            gameState.animationId = requestAnimationFrame(gameLoop);
+        }
+
+        // ========== 生成宠物方块 ==========
+        function generateBlocks(elapsed) {
+            while (gameState.currentBlockIndex < TWINKLE_TWINKLE.length) {
+                const noteData = TWINKLE_TWINKLE[gameState.currentBlockIndex];
+                const noteTime = noteData[1];
+
+                if (elapsed >= noteTime) {
+                    createBlock(noteData[0]);
+                    gameState.currentBlockIndex++;
+                } else {
+                    break;
+                }
+            }
+        }
+
+        // ========== 创建宠物方块（核心视觉改造） ==========
+        function createBlock(track) {
+            const container = document.getElementById('gameContainer');
+            
+            // 随机选择宠物emoji
+            const petEmoji = GAME_CONFIG.pets[Math.floor(Math.random() * GAME_CONFIG.pets.length)];
+            
+            const block = {
+                id: Date.now() + Math.random(),
+                track: track,
+                y: -GAME_CONFIG.blockHeight,
+                element: null,
+                hit: false,
+                pet: petEmoji
+            };
+
+            // 创建DOM元素
+            const blockElement = document.createElement('div');
+            blockElement.className = 'pet-block';
+            blockElement.style.top = block.y + 'px';
+            blockElement.style.left = (track * 25 + 0.5) + '%';
+            blockElement.innerHTML = `<span class="pet-emoji">${petEmoji}</span>`;
+            container.appendChild(blockElement);
+
+            block.element = blockElement;
+            gameState.blocks.push(block);
+        }
+
+        // ========== 更新宠物方块位置 ==========
+        function updateBlocks() {
+            for (const block of gameState.blocks) {
+                if (!block.hit) {
+                    block.y += gameState.currentSpeed;
+                    block.element.style.top = block.y + 'px';
+                }
+            }
+        }
+
+        // ========== 检查碰撞（宠物方块超出判定线） ==========
+        function checkCollisions() {
+            const container = document.getElementById('gameContainer');
+            const containerHeight = container.offsetHeight;
+            const judgmentLineY = containerHeight - GAME_CONFIG.judgmentLineOffset;
+
+            for (let i = gameState.blocks.length - 1; i >= 0; i--) {
+                const block = gameState.blocks[i];
+
+                // 如果宠物方块底部超出判定线
+                if (block.y + GAME_CONFIG.blockHeight > judgmentLineY + GAME_CONFIG.goodRange) {
+                    if (!block.hit) {
+                        // 漏掉了，扣生命
+                        handleMiss(block);
+                    }
+
+                    // 移除宠物方块
+                    removeBlock(block);
+                    gameState.blocks.splice(i, 1);
+                }
+            }
+        }
+
+        // ========== 处理漏掉 ==========
+        function handleMiss(block) {
+            gameState.combo = 0;
+            gameState.missCount++;
+            gameState.lives--;
+
+            // 播放失败音效
+            playFailSound();
+
+            // 显示MISS
+            showJudgment('MISS', '#F44336');
+
+            // 更新生命显示
+            updateLivesDisplay();
+
+            // 检查是否游戏结束
+            if (gameState.lives <= 0) {
+                endGame(false);
+            }
+        }
+
+        // ========== 移除宠物方块 ==========
+        function removeBlock(block) {
+            if (block.element && block.element.parentNode) {
+                block.element.classList.add('hit');
+                setTimeout(() => {
+                    if (block.element && block.element.parentNode) {
+                        block.element.parentNode.removeChild(block.element);
+                    }
+                }, 300);
+            }
+        }
+
+        // ========== 清空所有宠物方块 ==========
+        function clearBlocks() {
+            const blocks = document.querySelectorAll('.pet-block');
+            blocks.forEach(block => block.remove());
+            gameState.blocks = [];
+        }
+
+        // ========== 更新进度 ==========
+        function updateProgress() {
+            const totalNotes = TWINKLE_TWINKLE.length;
+            const progress = Math.min((gameState.currentBlockIndex / totalNotes) * 100, 100);
+            document.getElementById('progressValue').textContent = Math.floor(progress) + '%';
+        }
+
+        // ========== 更新UI ==========
+        function updateUI() {
+            document.getElementById('scoreValue').textContent = gameState.score;
+            updateLivesDisplay();
+        }
+
+        // ========== 更新生命显示 ==========
+        function updateLivesDisplay() {
+            const container = document.getElementById('livesContainer');
+            container.innerHTML = '';
+
+            for (let i = 0; i < GAME_CONFIG.maxLives; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'life-heart' + (i >= gameState.lives ? ' lost' : '');
+                heart.textContent = '❤️';
+                
+                // 如果刚失去生命，添加动画
+                if (i === gameState.lives && gameState.lives < GAME_CONFIG.maxLives) {
+                    heart.classList.add('losing');
+                }
+                
+                container.appendChild(heart);
+            }
+        }
+
+        // ========== 检查游戏结束 ==========
+        function checkGameEnd() {
+            // 所有音符都生成完毕且所有宠物方块都处理完
+            if (gameState.currentBlockIndex >= TWINKLE_TWINKLE.length && gameState.blocks.length === 0) {
+                endGame(true);
+            }
+        }
+
+        // ========== 结束游戏 ==========
+        function endGame(completed) {
+            gameState.isPlaying = false;
+
+            // 停止游戏循环
+            if (gameState.animationId) {
+                cancelAnimationFrame(gameState.animationId);
+            }
+
+            // 计算奖励
+            const reward = completed ? Math.floor(gameState.score / 5) : 0;
+
+            // 更新结算界面
+            document.getElementById('resultIcon').textContent = completed ? '🎉' : '😢';
+            document.getElementById('resultTitle').textContent = completed ? '演奏完成！' : '游戏结束';
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('hitCount').textContent = gameState.hitCount;
+            document.getElementById('missCount').textContent = gameState.missCount;
+            document.getElementById('maxCombo').textContent = gameState.maxCombo;
+            document.getElementById('resultReward').textContent = `+${reward} 贝壳`;
+
+            // 显示结算弹窗
+            document.getElementById('resultOverlay').classList.add('show');
+
+            // 上传数据到云端服务器
+            uploadGameData(reward);
+        }
+
+        // ========== 上传游戏数据到云端服务器（JWT鉴权） ==========
+        function uploadGameData(reward) {
+            // 获取JWT Token（从cookie或其他安全方式）
+            const token = getCookie('token');
+            if (!token) {
+                console.log('未登录，无法上传游戏数据');
+                return;
+            }
+
+            // 使用fetch上传游戏数据到Flask后端
+            fetch('/api/game/save', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    game_type: 'piano',
+                    score: gameState.score,
+                    hit_count: gameState.hitCount,
+                    miss_count: gameState.missCount,
+                    max_combo: gameState.maxCombo,
+                    progress: Math.floor((gameState.currentBlockIndex / TWINKLE_TWINKLE.length) * 100),
+                    reward: reward,
+                    game_time: Date.now() - gameState.gameStartTime,
+                    completed: gameState.currentBlockIndex >= TWINKLE_TWINKLE.length
+                })
+            }).then(response => {
+                if (!response.ok) {
+                    throw new Error('网络请求失败');
+                }
+                return response.json();
+            }).then(data => {
+                console.log('游戏数据上传成功:', data);
+            }).catch(error => {
+                console.log('游戏数据上传失败:', error);
+            });
+        }
+
+        // ========== 获取Cookie中的Token ==========
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) {
+                return parts.pop().split(';').shift();
+            }
+            return null;
+        }
+
+        // ========== 重新开始游戏 ==========
+        function restartGame() {
+            document.getElementById('resultOverlay').classList.remove('show');
+            initGame();
+            gameState.gameStartTime = Date.now();
+            gameLoop();
+        }
+
+        // ========== 返回小游戏主页面 ==========
+        function goBack() {
+            gameState.isPlaying = false;
+            if (gameState.animationId) {
+                cancelAnimationFrame(gameState.animationId);
+            }
+            
+            // 退出前保存当前游戏进度
+            if (gameState.score > 0) {
+                uploadGameData(Math.floor(gameState.score / 10));
+            }
+            
+            // 跳转到小游戏主页面
+            window.location.href = 'games.html';
+        }
+
+        // ========== 页面加载完成后初始化 ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            // 初始化速度按钮显示
+            document.getElementById('speedBtn').textContent = GAME_CONFIG.speedLevels[GAME_CONFIG.currentSpeedLevel];
+        });
+    </script>
+</body>
+</html>

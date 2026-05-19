@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>伴宠 - 我的</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .profile-page {
+            min-height: 100vh;
+            background: var(--background-color);
+            padding-bottom: 80px;
+        }
+        
+        /* 顶部用户卡片 */
+        .user-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            padding: 30px 20px;
+            color: var(--text-color);
+            text-align: center;
+            position: relative;
+        }
+        
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: var(--border-radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 15px;
+            border: 3px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .user-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .user-title {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .user-level {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.3);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        /* 资产卡片 */
+        .assets-card {
+            background: var(--card-bg);
+            margin: -20px 15px 15px;
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            box-shadow: 0 4px 20px var(--shadow-color);
+            display: flex;
+            justify-content: space-around;
+        }
+        
+        .asset-item {
+            text-align: center;
+        }
+        
+        .asset-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .asset-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 5px;
+        }
+        
+        /* 功能菜单 */
+        .menu-section {
+            padding: 0 15px;
+        }
+        
+        .menu-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px var(--shadow-color);
+        }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: background var(--transition-fast);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+        
+        .menu-item:active {
+            background: var(--primary-light);
+        }
+        
+        .menu-icon {
+            font-size: 24px;
+            width: 40px;
+            text-align: center;
+        }
+        
+        .menu-info {
+            flex: 1;
+            margin-left: 15px;
+        }
+        
+        .menu-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .menu-desc {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+        
+        .menu-arrow {
+            font-size: 16px;
+            color: var(--text-light);
+        }
+        
+        /* 宠物档案 */
+        .pet-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            margin: 15px;
+            box-shadow: 0 2px 10px var(--shadow-color);
+        }
+        
+        .pet-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .pet-card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+        
+        .pet-card-link {
+            font-size: 12px;
+            color: var(--primary-color);
+        }
+        
+        .pet-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .pet-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-light), var(--background-color));
+            border-radius: var(--border-radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+        }
+        
+        .pet-details h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0 0 5px;
+        }
+        
+        .pet-meta {
+            font-size: 12px;
+            color: var(--text-light);
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* 设置弹窗 */
+        .settings-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        
+        .settings-modal.active {
+            display: flex;
+        }
+        
+        .settings-content {
+            background: var(--card-bg);
+            width: 100%;
+            border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+            padding: 20px;
+            padding-bottom: calc(20px + env(safe-area-inset-bottom));
+        }
+        
+        .settings-title {
+            text-align: center;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+        
+        .settings-item {
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+        
+        .settings-label {
+            font-size: 15px;
+            color: var(--text-color);
+        }
+        
+        .settings-switch {
+            width: 44px;
+            height: 26px;
+            background: var(--primary-light);
+            border-radius: 13px;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .settings-switch.active {
+            background: var(--primary-color);
+        }
+        
+        .settings-switch::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: all var(--transition-fast);
+        }
+        
+        .settings-switch.active::after {
+            left: 21px;
+        }
+        
+        /* 底部Tab栏 */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            box-shadow: 0 -4px 15px var(--shadow-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 100;
+        }
+        
+        .tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: none;
+            background: none;
+        }
+        
+        .tab-item.active {
+            color: var(--primary-dark);
+        }
+        
+        .tab-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .tab-label {
+            font-size: 11px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-page">
+        <!-- 用户信息卡片 -->
+        <div class="user-card">
+            <div class="user-avatar" id="userAvatar">👤</div>
+            <div class="user-name" id="userName">我的昵称</div>
+            <div class="user-title">伴宠主人</div>
+            <div class="user-level" id="userLevel">Lv.1 萌新铲屎官</div>
+        </div>
+        
+        <!-- 资产卡片 -->
+        <div class="assets-card">
+            <div class="asset-item">
+                <div class="asset-value">🐚 <span id="shellCount">0</span></div>
+                <div class="asset-label">贝壳</div>
+            </div>
+            <div class="asset-item">
+                <div class="asset-value">💕 <span id="intimacyCount">0</span></div>
+                <div class="asset-label">亲密度</div>
+            </div>
+            <div class="asset-item">
+                <div class="asset-value">📅 <span id="checkinDays">0</span></div>
+                <div class="asset-label">连续签到</div>
+            </div>
+        </div>
+        
+        <!-- 宠物档案 -->
+        <div class="pet-card">
+            <div class="pet-card-header">
+                <div class="pet-card-title">🐾 我的宠物</div>
+                <div class="pet-card-link" onclick="navigateTo('main.html')">查看详情 →</div>
+            </div>
+            <div class="pet-info" id="petInfo">
+                <div class="pet-avatar" id="petAvatar">🐱</div>
+                <div class="pet-details">
+                    <h4 id="petName">我的萌宠</h4>
+                    <div class="pet-meta">
+                        <span id="petType">小猫</span>
+                        <span id="petConstellation">金牛座</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 功能菜单 -->
+        <div class="menu-section">
+            <div class="menu-card">
+                <div class="menu-item" onclick="openSettings()">
+                    <span class="menu-icon">⚙️</span>
+                    <div class="menu-info">
+                        <div class="menu-title">设置</div>
+                        <div class="menu-desc">消息通知、隐私设置</div>
+                    </div>
+                    <span class="menu-arrow">›</span>
+                </div>
+                <div class="menu-item" onclick="showAchievements()">
+                    <span class="menu-icon">🏆</span>
+                    <div class="menu-info">
+                        <div class="menu-title">成就中心</div>
+                        <div class="menu-desc">查看已获得的成就</div>
+                    </div>
+                    <span class="menu-arrow">›</span>
+                </div>
+                <div class="menu-item" onclick="showHelp()">
+                    <span class="menu-icon">❓</span>
+                    <div class="menu-info">
+                        <div class="menu-title">帮助与反馈</div>
+                        <div class="menu-desc">使用帮助、意见反馈</div>
+                    </div>
+                    <span class="menu-arrow">›</span>
+                </div>
+                <div class="menu-item" onclick="showAbout()">
+                    <span class="menu-icon">ℹ️</span>
+                    <div class="menu-info">
+                        <div class="menu-title">关于伴宠</div>
+                        <div class="menu-desc">版本信息、用户协议</div>
+                    </div>
+                    <span class="menu-arrow">›</span>
+                </div>
+            </div>
+            
+            <div class="menu-card">
+                <div class="menu-item" onclick="handleLogout()" style="color: #FF6B6B;">
+                    <span class="menu-icon">🚪</span>
+                    <div class="menu-info">
+                        <div class="menu-title">退出登录</div>
+                        <div class="menu-desc">返回登录页面</div>
+                    </div>
+                    <span class="menu-arrow">›</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 设置弹窗 -->
+    <div class="settings-modal" id="settingsModal">
+        <div class="settings-content">
+            <div class="settings-title">设置</div>
+            <div class="settings-item">
+                <span class="settings-label">消息通知</span>
+                <div class="settings-switch active" id="notifSwitch" onclick="toggleSwitch(this)"></div>
+            </div>
+            <div class="settings-item">
+                <span class="settings-label">推送提醒</span>
+                <div class="settings-switch" id="pushSwitch" onclick="toggleSwitch(this)"></div>
+            </div>
+            <div class="settings-item">
+                <span class="settings-label">声音效果</span>
+                <div class="settings-switch active" id="soundSwitch" onclick="toggleSwitch(this)"></div>
+            </div>
+            <div style="margin-top: 20px;">
+                <button class="checkin-btn" style="width: 100%;" onclick="closeSettings()">完成</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 底部Tab栏 -->
+    <div class="tab-bar">
+        <button class="tab-item" onclick="navigateTo('main.html')">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">首页</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('levels.html')">
+            <span class="tab-icon">🎮</span>
+            <span class="tab-label">关卡</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('chat.html')">
+            <span class="tab-icon">�</span>
+            <span class="tab-label">聊天</span>
+        </button>
+        <button class="tab-item active" onclick="navigateTo('profile.html')">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">我的</span>
+        </button>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script>
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!Utils.checkAuth()) return;
+            
+            await loadUserInfo();
+            await loadAssets();
+            await loadPetInfo();
+        });
+        
+        // 加载用户信息
+        async function loadUserInfo() {
+            try {
+                const user = AuthAPI.getCurrentUser();
+                if (user) {
+                    document.getElementById('userName').textContent = user.nickname || user.username;
+                    
+                    // 根据签到天数计算等级
+                    const checkinDays = await getCheckinDays();
+                    const level = Math.floor(checkinDays / 7) + 1;
+                    const titles = ['萌新铲屎官', '初级铲屎官', '中级铲屎官', '高级铲屎官', '资深铲屎官', '传奇铲屎官'];
+                    const titleIndex = Math.min(level - 1, titles.length - 1);
+                    document.getElementById('userLevel').textContent = `Lv.${level} ${titles[titleIndex]}`;
+                }
+            } catch (error) {
+                console.error('加载用户信息失败:', error);
+            }
+        }
+        
+        // 加载资产信息
+        async function loadAssets() {
+            try {
+                const result = await AssetAPI.getAssets();
+                const assets = result.data;
+                document.getElementById('shellCount').textContent = assets.shell_coin || 0;
+                document.getElementById('intimacyCount').textContent = assets.total_intimacy || 0;
+            } catch (error) {
+                console.error('加载资产失败:', error);
+            }
+            
+            // 获取签到天数
+            try {
+                const result = await CheckinAPI.getCheckinStatus();
+                document.getElementById('checkinDays').textContent = result.data.continuous_days || 0;
+            } catch (error) {
+                console.error('加载签到信息失败:', error);
+            }
+        }
+        
+        // 获取签到天数
+        async function getCheckinDays() {
+            try {
+                const result = await CheckinAPI.getCheckinStatus();
+                return result.data.continuous_days || 0;
+            } catch {
+                return 0;
+            }
+        }
+        
+        // 加载宠物信息
+        async function loadPetInfo() {
+            try {
+                const result = await PetAPI.getInfo();
+                const pet = result.data;
+                
+                const typeEmojis = {
+                    'cat': '🐱',
+                    'dog': '🐶',
+                    'rabbit': '🐰',
+                    'turtle': '🐢'
+                };
+                
+                const typeNames = {
+                    'cat': '小猫',
+                    'dog': '小狗',
+                    'rabbit': '兔子',
+                    'turtle': '乌龟'
+                };
+                
+                document.getElementById('petAvatar').textContent = typeEmojis[pet.pet_type] || '🐱';
+                document.getElementById('petName').textContent = pet.pet_name || '我的萌宠';
+                document.getElementById('petType').textContent = typeNames[pet.pet_type] || '宠物';
+                document.getElementById('petConstellation').textContent = pet.constellation || '';
+            } catch (error) {
+                console.error('加载宠物信息失败:', error);
+            }
+        }
+        
+        // 打开设置
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+        }
+        
+        // 关闭设置
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+        
+        // 切换开关
+        function toggleSwitch(switchEl) {
+            switchEl.classList.toggle('active');
+            Utils.showToast('设置已保存');
+        }
+        
+        // 显示成就
+        function showAchievements() {
+            Utils.showToast('成就中心功能开发中...');
+        }
+        
+        // 显示帮助
+        function showHelp() {
+            Utils.showToast('帮助与反馈功能开发中...');
+        }
+        
+        // 显示关于
+        function showAbout() {
+            Utils.showToast('伴宠 v1.0.0\n治愈系陪伴宠养成小程序');
+        }
+        
+        // 退出登录
+        function handleLogout() {
+            if (confirm('确定要退出登录吗？')) {
+                TokenManager.remove();
+                window.location.href = 'login.html';
+            }
+        }
+        
+        // 导航
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+    </script>
+</body>
+</html>

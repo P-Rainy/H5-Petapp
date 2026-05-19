@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>宠物小屋 - 伴宠</title>
+    <style>
+        /* ========== 全局样式变量定义 ========== */
+        :root {
+            /* 主色调 - 莫兰迪低饱和粉色 */
+            --primary-color: #FFD6D0;
+            --primary-dark: #FFB5AD;
+            --primary-light: #FFEEE9;
+            /* 文字颜色 */
+            --text-color: #333333;
+            --text-light: #999999;
+            /* 背景颜色 */
+            --card-bg: #FFFFFF;
+            --page-bg: #FFFAF9;
+            /* 圆角定义 */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-full: 50%;
+            /* 阴影效果 */
+            --shadow: 0 4px 20px rgba(255, 214, 208, 0.3);
+            --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.15);
+            /* 过渡动画 */
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+        }
+
+        /* ========== 基础样式重置 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;  /* 消除移动端点击高亮 */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: var(--page-bg);
+            min-height: 100vh;
+            padding-bottom: 80px;
+            color: var(--text-color);
+        }
+
+        /* ========== 顶部导航栏样式 ========== */
+        .header {
+            background-color: var(--primary-color);
+            padding: 20px;
+            padding-top: calc(20px + env(safe-area-inset-top));  /* 适配刘海屏/安全区域 */
+            position: relative;
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-back {
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.4);
+            border: none;
+            border-radius: var(--radius-full);
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-back:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .shell-display {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.4);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        /* ========== 签到按钮样式 ========== */
+        .btn-checkin {
+            width: calc(100% - 30px);
+            margin: 15px;
+            padding: 14px;
+            background: linear-gradient(135deg, #A8E6CF, #88D8B0);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            color: #2E7D32;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-checkin:active {
+            transform: scale(0.98);
+        }
+
+        .btn-checkin.disabled {
+            background: #E8E8E8;
+            color: #999;
+            cursor: not-allowed;
+        }
+
+        /* ========== 中央装扮画布样式 ========== */
+        .canvas-container {
+            margin: 15px;
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            height: 320px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            touch-action: none;  /* 禁用浏览器默认触摸行为 */
+        }
+
+        .canvas-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 120px;
+            opacity: 0.2;
+            transition: all var(--transition-normal);
+        }
+
+        /* 不同风格的背景样式 */
+        .canvas-bg.simple { background: linear-gradient(180deg, #F5F5F5 0%, #E8E8E8 100%); }
+        .canvas-bg.cozy { background: linear-gradient(180deg, #FFF5E6 0%, #FFE4C4 100%); }
+        .canvas-bg.vacation { background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 100%); }
+        .canvas-bg.punk { background: linear-gradient(180deg, #1A1A1A 0%, #2D2D2D 100%); }
+
+        .furniture-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        /* ========== 家具物品样式 ========== */
+        .furniture-item {
+            position: absolute;
+            font-size: 45px;
+            cursor: move;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: transform 0.1s ease;
+            z-index: 10;
+        }
+
+        .furniture-item:active {
+            transform: scale(1.15);
+            z-index: 20;
+        }
+
+        /* ========== 操作提示样式 ========== */
+        .action-tip {
+            text-align: center;
+            padding: 10px 15px;
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        /* ========== 小屋风格选择区样式 ========== */
+        .style-section {
+            padding: 0 15px;
+            margin-bottom: 15px;
+        }
+
+        .style-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-color);
+        }
+
+        .style-options {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;  /* iOS流畅滚动 */
+        }
+
+        .style-options::-webkit-scrollbar {
+            display: none;  /* 隐藏滚动条 */
+        }
+
+        .btn-style {
+            flex-shrink: 0;
+            padding: 14px 20px;
+            border: 2px solid transparent;
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .btn-style.active {
+            border-color: #333333;
+            background: #FFFFFF;
+            box-shadow: var(--shadow-hover);
+        }
+
+        .style-icon {
+            font-size: 32px;
+        }
+
+        .style-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        /* ========== 家具商店区样式 ========== */
+        .shop-section {
+            padding: 0 15px;
+            padding-bottom: 20px;
+        }
+
+        .shop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .shop-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .shop-filters {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-filter {
+            padding: 6px 14px;
+            border: 1.5px solid var(--primary-light);
+            background: var(--card-bg);
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--text-color);
+        }
+
+        .btn-filter.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .furniture-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .furniture-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 18px 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px var(--shadow);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .furniture-card:active {
+            transform: scale(0.98);
+        }
+
+        .furniture-card.owned {
+            opacity: 0.7;
+            border: 2px solid #A8E6CF;
+        }
+
+        .furniture-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .furniture-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-color);
+        }
+
+        .furniture-price {
+            font-size: 14px;
+            color: #E57373;
+            font-weight: 700;
+        }
+
+        .furniture-price.owned {
+            color: #66BB6A;
+        }
+
+        /* ========== 保存按钮样式 ========== */
+        .save-section {
+            padding: 0 15px 80px;
+        }
+
+        .btn-save {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-save:active {
+            transform: scale(0.98);
+        }
+
+        /* ========== 底部全局导航栏样式 ========== */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            box-shadow: 0 -4px 20px var(--shadow);
+            padding: 10px 0;
+            padding-bottom: calc(10px + env(safe-area-inset-bottom));
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+        }
+
+        .tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .tab-item.active {
+            color: var(--primary-dark);
+        }
+
+        .tab-icon {
+            font-size: 24px;
+        }
+
+        .tab-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .tab-item.active .tab-label {
+            color: var(--primary-dark);
+        }
+
+        /* ========== 统一弹窗样式 ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-fast);
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            width: 80%;
+            max-width: 320px;
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 30px 25px;
+            text-align: center;
+            transform: scale(0.9);
+            transition: all var(--transition-fast);
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        .modal-text {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .btn-modal {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-color);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-modal:active {
+            transform: scale(0.98);
+        }
+
+        /* ========== Toast提示样式 ========== */
+        .toast {
+            position: fixed;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 300;
+            opacity: 0;
+            transition: all var(--transition-fast);
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- ========== 顶部导航栏 ========== -->
+    <div class="header">
+        <div class="header-inner">
+            <button class="btn-back" onclick="goBack()">←</button>
+            <h1 class="header-title">🏠 宠物小屋</h1>
+            <div class="shell-display">
+                <span>🐚</span>
+                <span id="shell-count">140</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 签到按钮 ========== -->
+    <button class="btn-checkin" id="btn-checkin" onclick="handleCheckin()">
+        📅 每日签到领贝壳
+    </button>
+
+    <!-- ========== 中央装扮画布 ========== -->
+    <div class="canvas-container" id="canvas-container">
+        <div class="canvas-bg" id="canvas-bg">🏠</div>
+        <div class="furniture-layer" id="furniture-layer"></div>
+    </div>
+
+    <!-- ========== 操作提示 ========== -->
+    <div class="action-tip">
+        💡 点击家具添加 | 拖拽摆放 | 双击旋转 | 长按删除
+    </div>
+
+    <!-- ========== 小屋风格选择区 ========== -->
+    <div class="style-section">
+        <div class="style-title">选择小屋风格</div>
+        <div class="style-options">
+            <button class="btn-style" data-style="simple" onclick="changeStyle('simple')">
+                <span class="style-icon">🏠</span>
+                <span class="style-name">简约屋</span>
+            </button>
+            <button class="btn-style" data-style="cozy" onclick="changeStyle('cozy')">
+                <span class="style-icon">🏡</span>
+                <span class="style-name">温馨家园</span>
+            </button>
+            <button class="btn-style" data-style="vacation" onclick="changeStyle('vacation')">
+                <span class="style-icon">🏖️</span>
+                <span class="style-name">度假小屋</span>
+            </button>
+            <button class="btn-style active" data-style="punk" onclick="changeStyle('punk')">
+                <span class="style-icon">🎸</span>
+                <span class="style-name">朋克之家</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ========== 家具商店区 ========== -->
+    <div class="shop-section">
+        <div class="shop-header">
+            <h2 class="shop-title">🛒 家具商店</h2>
+            <div class="shop-filters">
+                <button class="btn-filter active" onclick="filterFurniture('all')">全部</button>
+                <button class="btn-filter" onclick="filterFurniture('bed')">床</button>
+                <button class="btn-filter" onclick="filterFurniture('decoration')">装饰</button>
+                <button class="btn-filter" onclick="filterFurniture('toy')">玩具</button>
+            </div>
+        </div>
+        
+        <div class="furniture-grid" id="furniture-grid">
+            <!-- 家具列表将通过JavaScript动态生成 -->
+        </div>
+    </div>
+
+    <!-- ========== 保存按钮 ========== -->
+    <div class="save-section">
+        <button class="btn-save" onclick="saveLayout()">
+            💾 保存布局
+        </button>
+    </div>
+
+    <!-- ========== 底部全局导航栏 ========== -->
+    <div class="tab-bar">
+        <button class="tab-item" onclick="navigateTo('main.html')">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">首页</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('levels.html')">
+            <span class="tab-icon">🎮</span>
+            <span class="tab-label">关卡</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('chat.html')">
+            <span class="tab-icon">💬</span>
+            <span class="tab-label">聊天</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('profile.html')">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">我的</span>
+        </button>
+    </div>
+
+    <!-- ========== 弹窗容器 ========== -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-icon" id="modal-icon">🎉</div>
+            <div class="modal-title" id="modal-title">提示</div>
+            <div class="modal-text" id="modal-text">内容</div>
+            <button class="btn-modal" onclick="closeModal()">确定</button>
+        </div>
+    </div>
+
+    <!-- ========== Toast提示 ========== -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ========== 全局变量声明 ==========
+        let currentStyle = 'punk';              // 当前选中的小屋风格
+        let currentFilter = 'all';              // 当前家具筛选类别
+        let shellCount = 140;                   // 用户贝壳数量
+        let placedFurniture = [];               // 已放置的家具列表（含位置信息）
+        let ownedFurniture = [];                // 用户已购买的家具ID列表
+        let furnitureShop = [];                 // 家具商店商品列表
+
+        // 风格配置映射表
+        const styleConfig = {
+            simple: { icon: '🏠', name: '简约屋' },
+            cozy: { icon: '🏡', name: '温馨家园' },
+            vacation: { icon: '🏖️', name: '度假小屋' },
+            punk: { icon: '🎸', name: '朋克之家' }
+        };
+
+        // ========== 页面加载初始化 ==========
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 初始化数据：从后端加载用户数据
+            await initUserData();
+            // 渲染家具商店列表
+            renderFurnitureShop();
+            // 渲染已放置的家具
+            renderPlacedFurniture();
+            // 更新风格显示
+            updateStyleDisplay();
+        });
+
+        // ========== 初始化用户数据（对接后端接口） ==========
+        async function initUserData() {
+            try {
+                // 1. 加载用户资产（贝壳数量）
+                await loadAssets();
+                
+                // 2. 加载已购买的家具列表
+                await loadOwnedFurniture();
+                
+                // 3. 加载家具商店商品
+                await loadFurnitureShop();
+                
+                // 4. 加载已放置的家具布局
+                await loadPlacedFurniture();
+                
+                // 5. 加载签到状态
+                await loadCheckinStatus();
+                
+            } catch (error) {
+                console.error('初始化数据失败:', error);
+                showToast('加载数据失败，请重试');
+            }
+        }
+
+        // ========== 后端接口请求函数（标准模板） ==========
+
+        /**
+         * 加载用户资产信息
+         * 对接接口: GET /api/assets
+         */
+        async function loadAssets() {
+            try {
+                const response = await fetch('/api/assets', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    shellCount = result.data.shell_coin;
+                    document.getElementById('shell-count').textContent = shellCount;
+                }
+            } catch (error) {
+                // 如果后端接口不可用，使用默认值
+                console.log('使用默认贝壳数量');
+            }
+        }
+
+        /**
+         * 加载已购买的家具列表
+         * 对接接口: GET /api/shop/owned-furniture
+         */
+        async function loadOwnedFurniture() {
+            try {
+                const response = await fetch('/api/shop/owned-furniture', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    ownedFurniture = result.data.map(item => item.furniture_id);
+                }
+            } catch (error) {
+                // 使用模拟数据
+                ownedFurniture = [1, 2, 5];
+            }
+        }
+
+        /**
+         * 加载家具商店商品列表
+         * 对接接口: GET /api/house/furniture-shop
+         */
+        async function loadFurnitureShop() {
+            try {
+                const response = await fetch('/api/house/furniture-shop', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    furnitureShop = result.data;
+                }
+            } catch (error) {
+                // 使用模拟数据
+                furnitureShop = [
+                    { id: 1, name: '舒适小床', category: 'bed', price: 50, icon: '🛏️' },
+                    { id: 2, name: '柔软沙发', category: 'bed', price: 80, icon: '🛋️' },
+                    { id: 3, name: '豪华大床', category: 'bed', price: 120, icon: '🛏️' },
+                    { id: 4, name: '可爱抱枕', category: 'decoration', price: 30, icon: '🛡️' },
+                    { id: 5, name: '绿植盆栽', category: 'decoration', price: 45, icon: '🌿' },
+                    { id: 6, name: '墙上挂画', category: 'decoration', price: 60, icon: '🖼️' },
+                    { id: 7, name: '星星吊灯', category: 'decoration', price: 90, icon: '⭐' },
+                    { id: 8, name: '毛绒玩具', category: 'toy', price: 35, icon: '🧸' },
+                    { id: 9, name: '彩色皮球', category: 'toy', price: 25, icon: '⚽' },
+                    { id: 10, name: '逗猫棒', category: 'toy', price: 40, icon: '🪶' },
+                    { id: 11, name: '小鱼挂件', category: 'toy', price: 20, icon: '🐟' },
+                    { id: 12, name: '小桌子', category: 'table', price: 55, icon: '🪑' }
+                ];
+            }
+        }
+
+        /**
+         * 加载已放置的家具布局
+         * 对接接口: GET /api/house/layout
+         */
+        async function loadPlacedFurniture() {
+            try {
+                const response = await fetch('/api/house/layout', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    placedFurniture = result.data;
+                }
+            } catch (error) {
+                // 使用模拟数据
+                placedFurniture = [
+                    { id: 1, name: '舒适小床', x: 60, y: 180, rotation: 0 },
+                    { id: 5, name: '绿植盆栽', x: 220, y: 200, rotation: 0 },
+                    { id: 8, name: '毛绒玩具', x: 150, y: 120, rotation: 45 }
+                ];
+            }
+        }
+
+        /**
+         * 加载签到状态
+         * 对接接口: GET /api/checkin/status
+         */
+        async function loadCheckinStatus() {
+            try {
+                const response = await fetch('/api/checkin/status', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const result = await response.json();
+                
+                if (result.code === 200 && result.data.today_checked) {
+                    const btn = document.getElementById('btn-checkin');
+                    btn.textContent = '✓ 今日已签到';
+                    btn.classList.add('disabled');
+                    btn.onclick = null;
+                }
+            } catch (error) {
+                // 默认未签到
+            }
+        }
+
+        /**
+         * 获取JWT Token
+         * 从localStorage或其他安全存储获取
+         */
+        function getToken() {
+            return localStorage.getItem('token') || '';
+        }
+
+        /**
+         * 购买家具接口
+         * 对接接口: POST /api/shop/buy
+         */
+        async function apiBuyFurniture(furnitureId) {
+            try {
+                const response = await fetch('/api/shop/buy', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ furniture_id: furnitureId })
+                });
+                return await response.json();
+            } catch (error) {
+                return { code: 500, message: '网络错误' };
+            }
+        }
+
+        /**
+         * 保存布局接口
+         * 对接接口: POST /api/house/save-layout
+         */
+        async function apiSaveLayout(layout) {
+            try {
+                const response = await fetch('/api/house/save-layout', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ layout: layout })
+                });
+                return await response.json();
+            } catch (error) {
+                return { code: 500, message: '网络错误' };
+            }
+        }
+
+        /**
+         * 更新小屋风格接口
+         * 对接接口: POST /api/house/update-style
+         */
+        async function apiUpdateStyle(style) {
+            try {
+                const response = await fetch('/api/house/update-style', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ style: style })
+                });
+                return await response.json();
+            } catch (error) {
+                return { code: 500, message: '网络错误' };
+            }
+        }
+
+        /**
+         * 签到接口
+         * 对接接口: POST /api/checkin
+         */
+        async function apiCheckin() {
+            try {
+                const response = await fetch('/api/checkin', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                return await response.json();
+            } catch (error) {
+                return { code: 500, message: '网络错误' };
+            }
+        }
+
+        // ========== UI渲染函数 ==========
+
+        /**
+         * 渲染家具商店列表
+         */
+        function renderFurnitureShop() {
+            const grid = document.getElementById('furniture-grid');
+            
+            // 根据筛选条件过滤家具
+            let filtered = furnitureShop;
+            if (currentFilter !== 'all') {
+                filtered = furnitureShop.filter(f => f.category === currentFilter);
+            }
+
+            // 生成HTML
+            grid.innerHTML = filtered.map(item => {
+                const isOwned = ownedFurniture.includes(item.id);
+                return `
+                    <div class="furniture-card ${isOwned ? 'owned' : ''}" onclick="handleFurnitureClick(${item.id})">
+                        <div class="furniture-icon">${item.icon}</div>
+                        <div class="furniture-name">${item.name}</div>
+                        <div class="furniture-price ${isOwned ? 'owned' : ''}">
+                            ${isOwned ? '✓ 已拥有' : `🐚 ${item.price}`}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * 渲染已放置的家具到画布
+         */
+        function renderPlacedFurniture() {
+            const layer = document.getElementById('furniture-layer');
+            layer.innerHTML = '';
+            
+            placedFurniture.forEach(item => {
+                const furniture = furnitureShop.find(f => f.id === item.id);
+                const icon = furniture ? furniture.icon : '🏠';
+                
+                const el = document.createElement('div');
+                el.className = 'furniture-item';
+                el.textContent = icon;
+                el.dataset.id = item.id;
+                el.dataset.name = item.name;
+                el.dataset.rotation = item.rotation;
+                el.style.left = `${item.x}px`;
+                el.style.top = `${item.y}px`;
+                if (item.rotation !== 0) {
+                    el.style.transform = `rotate(${item.rotation}deg)`;
+                }
+                
+                // 初始化家具交互事件
+                initFurnitureInteraction(el);
+                layer.appendChild(el);
+            });
+        }
+
+        /**
+         * 更新风格显示
+         */
+        function updateStyleDisplay() {
+            const bg = document.getElementById('canvas-bg');
+            bg.className = `canvas-bg ${currentStyle}`;
+            bg.textContent = styleConfig[currentStyle].icon;
+        }
+
+        // ========== 交互功能函数 ==========
+
+        /**
+         * 点击家具卡片事件处理
+         */
+        async function handleFurnitureClick(furnitureId) {
+            const furniture = furnitureShop.find(f => f.id === furnitureId);
+            
+            if (!furniture) return;
+
+            // 检查是否已拥有
+            if (ownedFurniture.includes(furnitureId)) {
+                // 已拥有，添加到画布
+                addFurnitureToCanvas(furniture);
+                showToast('已添加到小屋');
+                return;
+            }
+
+            // 未拥有，检查贝壳是否足够
+            if (shellCount >= furniture.price) {
+                // 购买家具
+                await buyFurniture(furniture);
+            } else {
+                // 贝壳不足，显示弹窗
+                showModal('😿 贝壳不足', 
+                    `需要 ${furniture.price} 贝壳，当前只有 ${shellCount} 贝壳`, '😿');
+            }
+        }
+
+        /**
+         * 购买家具
+         */
+        async function buyFurniture(furniture) {
+            try {
+                // 调用后端接口购买
+                const result = await apiBuyFurniture(furniture.id);
+                
+                if (result.code === 200) {
+                    // 更新贝壳数量
+                    shellCount = result.data.shells_left;
+                    document.getElementById('shell-count').textContent = shellCount;
+                    
+                    // 添加到已购买列表
+                    ownedFurniture.push(furniture.id);
+                    
+                    // 添加到画布
+                    addFurnitureToCanvas(furniture);
+                    
+                    // 更新UI
+                    renderFurnitureShop();
+                    
+                    showModal('🎉 购买成功', `成功购买 ${furniture.name}！`, '🎉');
+                } else {
+                    showToast(result.message || '购买失败');
+                }
+            } catch (error) {
+                showToast('购买失败，请重试');
+            }
+        }
+
+        /**
+         * 添加家具到画布
+         */
+        function addFurnitureToCanvas(furniture) {
+            const layer = document.getElementById('furniture-layer');
+            const canvas = document.getElementById('canvas-container');
+            
+            // 创建家具元素
+            const item = document.createElement('div');
+            item.className = 'furniture-item';
+            item.textContent = furniture.icon;
+            item.dataset.id = furniture.id;
+            item.dataset.name = furniture.name;
+            item.dataset.rotation = 0;
+            
+            // 计算随机位置（确保在画布内）
+            const maxX = canvas.offsetWidth - 60;
+            const maxY = canvas.offsetHeight - 60;
+            const x = Math.random() * maxX + 20;
+            const y = Math.random() * maxY + 20;
+            
+            item.style.left = `${x}px`;
+            item.style.top = `${y}px`;
+            
+            // 添加交互功能
+            initFurnitureInteraction(item);
+            
+            // 添加到画布
+            layer.appendChild(item);
+            
+            // 记录到已放置列表
+            placedFurniture.push({
+                id: furniture.id,
+                name: furniture.name,
+                x: x,
+                y: y,
+                rotation: 0
+            });
+        }
+
+        /**
+         * 初始化家具交互事件
+         */
+        function initFurnitureInteraction(item) {
+            let isDragging = false;
+            let startX, startY;
+            let touchStartTime = 0;
+            let clickCount = 0;
+            let doubleClickTimer = null;
+            
+            /**
+             * 触摸/鼠标按下事件
+             */
+            const onStart = (e) => {
+                isDragging = true;
+                touchStartTime = Date.now();
+                
+                // 区分触摸和鼠标事件
+                const point = e.touches ? e.touches[0] : e;
+                startX = point.clientX - item.offsetLeft;
+                startY = point.clientY - item.offsetTop;
+                
+                // 添加全局事件监听
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('touchmove', onMove);
+                document.addEventListener('mouseup', onEnd);
+                document.addEventListener('touchend', onEnd);
+                
+                // 双击检测
+                clickCount++;
+                if (clickCount === 1) {
+                    doubleClickTimer = setTimeout(() => {
+                        clickCount = 0;
+                    }, 300);
+                } else {
+                    clearTimeout(doubleClickTimer);
+                    clickCount = 0;
+                    // 双击旋转
+                    rotateFurniture(item);
+                }
+            };
+            
+            /**
+             * 触摸/鼠标移动事件
+             */
+            const onMove = (e) => {
+                if (!isDragging) return;
+                
+                const point = e.touches ? e.touches[0] : e;
+                const canvas = document.getElementById('canvas-container');
+                
+                // 计算新位置并限制在画布内
+                let newX = point.clientX - startX;
+                let newY = point.clientY - startY;
+                
+                // 边界限制
+                newX = Math.max(0, Math.min(newX, canvas.offsetWidth - item.offsetWidth));
+                newY = Math.max(0, Math.min(newY, canvas.offsetHeight - item.offsetHeight));
+                
+                item.style.left = `${newX}px`;
+                item.style.top = `${newY}px`;
+                
+                // 更新已放置列表中的位置
+                const placedItem = placedFurniture.find(p => p.id === parseInt(item.dataset.id));
+                if (placedItem) {
+                    placedItem.x = newX;
+                    placedItem.y = newY;
+                }
+            };
+            
+            /**
+             * 触摸/鼠标抬起事件
+             */
+            const onEnd = () => {
+                isDragging = false;
+                
+                // 移除全局事件监听
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('touchmove', onMove);
+                document.removeEventListener('mouseup', onEnd);
+                document.removeEventListener('touchend', onEnd);
+                
+                // 检测长按（超过1秒）
+                const touchDuration = Date.now() - touchStartTime;
+                if (touchDuration > 1000) {
+                    // 长按删除
+                    if (confirm('确定要删除这个家具吗？')) {
+                        removeFurniture(item);
+                    }
+                }
+            };
+            
+            // 添加事件监听
+            item.addEventListener('mousedown', onStart);
+            item.addEventListener('touchstart', onStart, { passive: true });
+        }
+
+        /**
+         * 旋转家具
+         */
+        function rotateFurniture(item) {
+            const currentRotation = parseInt(item.dataset.rotation) || 0;
+            const newRotation = currentRotation + 45;
+            
+            item.style.transform = `rotate(${newRotation}deg)`;
+            item.dataset.rotation = newRotation;
+            
+            // 更新已放置列表中的旋转角度
+            const placedItem = placedFurniture.find(p => p.id === parseInt(item.dataset.id));
+            if (placedItem) {
+                placedItem.rotation = newRotation;
+            }
+            
+            showToast('已旋转');
+        }
+
+        /**
+         * 删除家具
+         */
+        function removeFurniture(item) {
+            const furnitureId = parseInt(item.dataset.id);
+            
+            // 从画布移除
+            item.remove();
+            
+            // 从已放置列表移除
+            placedFurniture = placedFurniture.filter(p => p.id !== furnitureId);
+            
+            showToast('已移除');
+        }
+
+        /**
+         * 切换小屋风格
+         */
+        async function changeStyle(style) {
+            if (currentStyle === style) return;
+            
+            currentStyle = style;
+            
+            // 更新风格按钮状态
+            document.querySelectorAll('.btn-style').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.style === style) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // 更新画布背景
+            updateStyleDisplay();
+            
+            // 调用后端保存风格
+            const result = await apiUpdateStyle(style);
+            if (result.code !== 200) {
+                showToast('保存风格失败');
+            }
+            
+            showToast(`已切换为${styleConfig[style].name}`);
+        }
+
+        /**
+         * 筛选家具
+         */
+        function filterFurniture(filter) {
+            currentFilter = filter;
+            
+            // 更新筛选按钮状态
+            document.querySelectorAll('.btn-filter').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 重新渲染家具列表
+            renderFurnitureShop();
+        }
+
+        /**
+         * 保存布局
+         */
+        async function saveLayout() {
+            try {
+                // 获取当前画布上的所有家具位置
+                const layer = document.getElementById('furniture-layer');
+                const items = layer.querySelectorAll('.furniture-item');
+                
+                const layout = Array.from(items).map(item => ({
+                    id: parseInt(item.dataset.id),
+                    name: item.dataset.name,
+                    x: parseInt(item.style.left),
+                    y: parseInt(item.style.top),
+                    rotation: parseInt(item.dataset.rotation) || 0
+                }));
+                
+                // 调用后端接口保存布局
+                const result = await apiSaveLayout(layout);
+                
+                if (result.code === 200) {
+                    showModal('💾 保存成功', '小屋布局已保存到云端！', '💾');
+                } else {
+                    showToast(result.message || '保存失败');
+                }
+            } catch (error) {
+                showToast('保存失败，请重试');
+            }
+        }
+
+        /**
+         * 签到功能
+         */
+        async function handleCheckin() {
+            try {
+                // 调用后端签到接口
+                const result = await apiCheckin();
+                
+                if (result.code === 200) {
+                    const reward = result.data.reward;
+                    shellCount += reward;
+                    document.getElementById('shell-count').textContent = shellCount;
+                    
+                    // 更新签到按钮状态
+                    const btn = document.getElementById('btn-checkin');
+                    btn.textContent = '✓ 今日已签到';
+                    btn.classList.add('disabled');
+                    btn.onclick = null;
+                    
+                    showModal('🎉 签到成功', `获得 ${reward} 贝壳奖励！`, '🎉');
+                } else {
+                    showToast(result.message || '签到失败');
+                }
+            } catch (error) {
+                showToast('签到失败，请重试');
+            }
+        }
+
+        // ========== UI辅助函数 ==========
+
+        /**
+         * 显示弹窗
+         */
+        function showModal(title, text, icon) {
+            document.getElementById('modal-icon').textContent = icon;
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-text').textContent = text;
+            document.getElementById('modal-overlay').classList.add('show');
+        }
+
+        /**
+         * 关闭弹窗
+         */
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.remove('show');
+        }
+
+        /**
+         * 显示Toast提示
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        /**
+         * 返回上一页
+         */
+        function goBack() {
+            window.history.back();
+        }
+
+        /**
+         * 导航到其他页面
+         */
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+
+        /**
+         * 点击弹窗遮罩关闭弹窗
+         */
+        document.getElementById('modal-overlay').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modal-overlay')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

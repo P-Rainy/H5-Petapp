@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>接水果 - 伴宠</title>
+    <style>
+        :root {
+            --primary-color: #FFD6D0;
+            --primary-dark: #FFB5AD;
+            --primary-light: #FFF2F1;
+            --text-color: #333333;
+            --text-light: #999999;
+            --card-bg: #FFFFFF;
+            --game-bg: #FFF2F1;
+            --success-color: #A8E6CF;
+            --danger-color: #FF8A80;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow: 0 4px 20px rgba(255, 214, 208, 0.3);
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .game-header {
+            background: linear-gradient(135deg, #FFECB3, #FFE082);
+            padding: 18px 20px;
+            text-align: center;
+        }
+
+        .game-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .game-icon {
+            font-size: 30px;
+        }
+
+        .game-title h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .score-panel {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            background: var(--primary-light);
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        .score-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .score-value.reward {
+            color: #E57373;
+        }
+
+        .target-display {
+            background: var(--primary-color);
+            padding: 12px;
+            text-align: center;
+            border-bottom: 2px dashed #FFE4DF;
+        }
+
+        .target-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .target-fruit {
+            font-size: 48px;
+            display: inline-block;
+            animation: targetBounce 1s ease-in-out infinite;
+        }
+
+        @keyframes targetBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .target-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-top: 6px;
+        }
+
+        .game-canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 420px;
+            background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 100%);
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .game-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 13px;
+            color: var(--text-light);
+            text-align: center;
+            pointer-events: none;
+            z-index: 5;
+            line-height: 1.8;
+        }
+
+        .game-hint.hide {
+            display: none;
+        }
+
+        .difficulty-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-color);
+            z-index: 15;
+        }
+
+        .progress-indicator {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-color);
+            z-index: 15;
+        }
+
+        .fruit-basket {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 50px;
+            z-index: 10;
+            transition: left 0.1s linear;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
+        }
+
+        .fruit-basket.catch {
+            animation: basketCatch 0.2s ease;
+        }
+
+        @keyframes basketCatch {
+            0% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.1, 0.9); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+
+        .fruit-basket.wrong {
+            animation: basketWrong 0.5s ease;
+        }
+
+        @keyframes basketWrong {
+            0%, 100% { transform: translateX(-50%) rotate(0deg); }
+            25% { transform: translateX(-50%) rotate(-15deg); }
+            75% { transform: translateX(-50%) rotate(15deg); }
+        }
+
+        .falling-item {
+            position: absolute;
+            font-size: 38px;
+            z-index: 8;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        .falling-item.target {
+            animation: itemGlow 0.8s ease-in-out infinite;
+        }
+
+        @keyframes itemGlow {
+            0%, 100% { filter: drop-shadow(0 0 5px rgba(76, 175, 80, 0.5)); }
+            50% { filter: drop-shadow(0 0 15px rgba(76, 175, 80, 0.8)); }
+        }
+
+        .falling-item.bomb {
+            animation: bombPulse 0.4s ease-in-out infinite;
+        }
+
+        @keyframes bombPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(10deg); }
+        }
+
+        .falling-item.other {
+            animation: otherWarn 0.6s ease-in-out infinite;
+        }
+
+        @keyframes otherWarn {
+            0%, 100% { filter: drop-shadow(0 0 5px rgba(255, 82, 82, 0.5)); }
+            50% { filter: drop-shadow(0 0 12px rgba(255, 82, 82, 0.8)); }
+        }
+
+        .falling-item.caught {
+            animation: itemCaught 0.3s ease forwards;
+        }
+
+        @keyframes itemCaught {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.5); }
+        }
+
+        .game-footer {
+            padding: 18px;
+            background: var(--card-bg);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 13px 20px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: var(--text-color);
+        }
+
+        .btn-primary:active {
+            background: var(--primary-dark);
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: var(--primary-light);
+            color: var(--text-color);
+        }
+
+        .btn-secondary:active {
+            background: var(--primary-color);
+            transform: scale(0.98);
+        }
+
+        .game-status {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 26px;
+            font-weight: 700;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .game-status.show {
+            animation: statusShow 1s ease forwards;
+        }
+
+        @keyframes statusShow {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .result-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .result-modal {
+            width: 85%;
+            max-width: 320px;
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transform: scale(0.9);
+            transition: all var(--transition-normal);
+        }
+
+        .result-overlay.show .result-modal {
+            transform: scale(1);
+        }
+
+        .result-header {
+            padding: 28px 20px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        }
+
+        .result-icon {
+            font-size: 58px;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .result-content {
+            padding: 22px 20px;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 22px;
+        }
+
+        .result-stat {
+            text-align: center;
+        }
+
+        .result-stat-label {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .result-stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .result-stat-value.gold {
+            color: #FFB300;
+        }
+
+        .result-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .result-buttons .btn {
+            flex: 1;
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .combo-display {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 20px;
+            font-weight: 700;
+            color: #4CAF50;
+            text-shadow: 0 2px 8px rgba(76, 175, 80, 0.5);
+            z-index: 25;
+            opacity: 0;
+        }
+
+        .combo-display.show {
+            animation: comboShow 1s ease forwards;
+        }
+
+        @keyframes comboShow {
+            0% { opacity: 0; transform: translateX(-50%) scale(0.5); }
+            20% { opacity: 1; transform: translateX(-50%) scale(1.3); }
+            80% { opacity: 1; transform: translateX(-50%) scale(1); }
+            100% { opacity: 0; transform: translateX(-50%) scale(1) translateY(-30px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <div class="game-header">
+            <div class="game-title">
+                <span class="game-icon">🎯</span>
+                <h1>接水果</h1>
+            </div>
+        </div>
+
+        <div class="score-panel">
+            <div class="score-item">
+                <div class="score-label">当前得分</div>
+                <div class="score-value" id="currentScore">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">目标</div>
+                <div class="score-value" id="targetScore">10</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">连击</div>
+                <div class="score-value" id="comboCount" style="color: #4CAF50;">0</div>
+            </div>
+        </div>
+
+        <div class="target-display">
+            <div class="target-label">🎯 本局目标水果</div>
+            <div class="target-fruit" id="targetFruit">🍎</div>
+            <div class="target-name" id="targetName">红苹果</div>
+        </div>
+
+        <div class="game-canvas-wrapper" id="gameCanvas">
+            <div class="game-hint" id="gameHint">
+                👆 左右滑动屏幕移动篮子<br>
+                只接<span id="hintFruit">🍎</span>相同水果！<br>
+                接到炸弹扣分，接错水果失败！
+            </div>
+
+            <div class="progress-indicator" id="progressIndicator">进度: 0/10</div>
+            <div class="difficulty-indicator" id="difficultyIndicator">速度: ★☆☆</div>
+
+            <div class="combo-display" id="comboDisplay"></div>
+
+            <div class="fruit-basket" id="fruitBasket">🧺</div>
+
+            <div class="game-status" id="gameStatus"></div>
+        </div>
+
+        <div class="game-footer">
+            <div class="btn-group">
+                <button class="btn btn-primary" id="startBtn" onclick="startGame()">开始游戏</button>
+                <button class="btn btn-secondary" onclick="goBack()">返回</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="result-overlay" id="resultOverlay">
+        <div class="result-modal">
+            <div class="result-header">
+                <div class="result-icon" id="resultIcon">🎉</div>
+                <div class="result-title" id="resultTitle">游戏结束</div>
+            </div>
+            <div class="result-content">
+                <div class="result-stats">
+                    <div class="result-stat">
+                        <div class="result-stat-label">最终得分</div>
+                        <div class="result-stat-value" id="finalScore">0</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-stat-label">获得贝壳</div>
+                        <div class="result-stat-value gold" id="finalReward">0</div>
+                    </div>
+                </div>
+                <div class="result-buttons">
+                    <button class="btn btn-secondary" onclick="goBack()">返回</button>
+                    <button class="btn btn-primary" onclick="restartGame()">再来一局</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ========== 游戏全局状态 ==========
+        let gameState = {
+            isRunning: false,
+            score: 0,
+            targetScore: 10,
+            basketX: 50,
+            fallingItems: [],
+            currentTarget: null,
+            combo: 0,
+            maxCombo: 0,
+            difficulty: 1,
+            baseSpeed: 1.2,
+            spawnInterval: null,
+            gameLoopId: null,
+            startTime: 0,
+            audioContext: null,
+            isSuccess: false
+        };
+
+        // 所有水果列表
+        const ALL_FRUITS = [
+            { emoji: '🍎', name: '红苹果', color: '#FF5252' },
+            { emoji: '🍊', name: '橙子', color: '#FF9800' },
+            { emoji: '🍋', name: '柠檬', color: '#FFEB3B' },
+            { emoji: '🍇', name: '葡萄', color: '#9C27B0' },
+            { emoji: '🍓', name: '草莓', color: '#E91E63' },
+            { emoji: '🍑', name: '桃子', color: '#FFAB91' },
+            { emoji: '🍒', name: '樱桃', color: '#D32F2F' },
+            { emoji: '🍍', name: '菠萝', color: '#FFC107' },
+            { emoji: '🥝', name: '猕猴桃', color: '#8BC34A' },
+            { emoji: '🍐', name: '梨', color: '#CDDC39' },
+            { emoji: '🥭', name: '芒果', color: '#FF9800' },
+            { emoji: '🍏', name: '青苹果', color: '#4CAF50' }
+        ];
+
+        // 炸弹类型
+        const BOMB_ITEMS = [
+            { emoji: '💣', name: '炸弹', points: -5 },
+            { emoji: '☠️', name: '骷髅', points: -8 },
+            { emoji: '💀', name: '骷髅头', points: -10 },
+            { emoji: '🔥', name: '火焰', points: -6 },
+            { emoji: '⚡', name: '闪电', points: -7 }
+        ];
+
+        // ========== 音频系统 ==========
+
+        /**
+         * 播放成功音效（接对水果）
+         */
+        function playSuccessSound() {
+            try {
+                if (!gameState.audioContext) {
+                    gameState.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+
+                const ctx = gameState.audioContext;
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+
+                // 根据连击数调整音调
+                const baseFreq = 523.25; // C5
+                const freqMultiplier = 1 + (gameState.combo * 0.1);
+                oscillator.frequency.value = baseFreq * freqMultiplier;
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+
+                oscillator.start(ctx.currentTime);
+                oscillator.stop(ctx.currentTime + 0.3);
+
+                // 连击时播放和弦
+                if (gameState.combo >= 3) {
+                    setTimeout(() => playChord(), 100);
+                }
+            } catch (e) {
+                console.log('音频播放失败');
+            }
+        }
+
+        /**
+         * 播放和弦音（连击3次以上）
+         */
+        function playChord() {
+            try {
+                const ctx = gameState.audioContext;
+                const frequencies = [523.25, 659.25, 783.99]; // C5, E5, G5
+
+                frequencies.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.frequency.value = freq;
+                    osc.type = 'sine';
+
+                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+
+                    osc.start(ctx.currentTime + i * 0.05);
+                    osc.stop(ctx.currentTime + 0.4);
+                });
+            } catch (e) {
+                console.log('和弦播放失败');
+            }
+        }
+
+        /**
+         * 播放失败音效
+         */
+        function playFailSound() {
+            try {
+                const ctx = gameState.audioContext;
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+
+                oscillator.frequency.setValueAtTime(400, ctx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.5);
+                oscillator.type = 'sawtooth';
+
+                gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+
+                oscillator.start(ctx.currentTime);
+                oscillator.stop(ctx.currentTime + 0.5);
+            } catch (e) {
+                console.log('失败音效播放失败');
+            }
+        }
+
+        // ========== 页面加载初始化 ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            initTouchEvents();
+            initMouseEvents();
+            selectRandomTarget();
+        });
+
+        // ========== 触摸事件 ==========
+        function initTouchEvents() {
+            const canvas = document.getElementById('gameCanvas');
+            let lastTouchX = 0;
+            let lastBasketX = 50;
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (!gameState.isRunning) return;
+                lastTouchX = e.touches[0].clientX;
+                lastBasketX = gameState.basketX;
+            }, { passive: true });
+
+            canvas.addEventListener('touchmove', (e) => {
+                if (!gameState.isRunning) return;
+
+                const touchX = e.touches[0].clientX;
+                const canvasRect = canvas.getBoundingClientRect();
+                const deltaX = (touchX - lastTouchX) / canvasRect.width * 100;
+
+                gameState.basketX = Math.max(10, Math.min(90, lastBasketX + deltaX));
+                updateBasketPosition();
+
+                lastTouchX = touchX;
+                lastBasketX = gameState.basketX;
+            }, { passive: true });
+        }
+
+        // ========== 鼠标事件 ==========
+        function initMouseEvents() {
+            const canvas = document.getElementById('gameCanvas');
+            let isMouseDown = false;
+            let mouseStartX = 0;
+            let lastBasketX = 50;
+
+            canvas.addEventListener('mousedown', (e) => {
+                if (!gameState.isRunning) return;
+                isMouseDown = true;
+                mouseStartX = e.clientX;
+                lastBasketX = gameState.basketX;
+            });
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (!gameState.isRunning || !isMouseDown) return;
+
+                const canvasRect = canvas.getBoundingClientRect();
+                const deltaX = (e.clientX - mouseStartX) / canvasRect.width * 100;
+
+                gameState.basketX = Math.max(10, Math.min(90, lastBasketX + deltaX));
+                updateBasketPosition();
+                mouseStartX = e.clientX;
+                lastBasketX = gameState.basketX;
+            });
+
+            canvas.addEventListener('mouseup', () => {
+                isMouseDown = false;
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                isMouseDown = false;
+            });
+        }
+
+        // ========== 游戏控制函数 ==========
+
+        /**
+         * 随机选择目标水果
+         */
+        function selectRandomTarget() {
+            const randomIndex = Math.floor(Math.random() * ALL_FRUITS.length);
+            gameState.currentTarget = ALL_FRUITS[randomIndex];
+
+            document.getElementById('targetFruit').textContent = gameState.currentTarget.emoji;
+            document.getElementById('targetName').textContent = gameState.currentTarget.name;
+            document.getElementById('hintFruit').textContent = gameState.currentTarget.emoji;
+        }
+
+        /**
+         * 开始游戏
+         */
+        function startGame() {
+            // 选择新的目标水果
+            selectRandomTarget();
+
+            // 重置游戏状态
+            gameState.isRunning = true;
+            gameState.score = 0;
+            gameState.basketX = 50;
+            gameState.combo = 0;
+            gameState.maxCombo = 0;
+            gameState.difficulty = 1;
+            gameState.baseSpeed = 1.2;
+            gameState.startTime = Date.now();
+            gameState.fallingItems = [];
+            gameState.isSuccess = false;
+
+            // 清空画布
+            clearFallingItems();
+
+            // 更新UI
+            updateScoreDisplay();
+            updateProgressDisplay();
+            updateDifficultyDisplay();
+
+            // 隐藏提示
+            document.getElementById('gameHint').classList.add('hide');
+
+            // 更新按钮
+            document.getElementById('startBtn').textContent = '游戏中...';
+            document.getElementById('startBtn').disabled = true;
+
+            // 初始化篮子
+            updateBasketPosition();
+
+            // 显示开始提示
+            showGameStatus(`接${gameState.currentTarget.emoji}！`);
+
+            // 启动生成物品定时器（更慢的速度）
+            gameState.spawnInterval = setInterval(spawnItem, getSpawnInterval());
+
+            // 启动游戏循环
+            gameLoop();
+        }
+
+        /**
+         * 游戏主循环
+         */
+        function gameLoop() {
+            if (!gameState.isRunning) return;
+
+            const canvas = document.getElementById('gameCanvas');
+            const canvasRect = canvas.getBoundingClientRect();
+            const basket = document.getElementById('fruitBasket');
+            const basketRect = basket.getBoundingClientRect();
+
+            // 更新难度（根据进度和时长）
+            updateDifficulty();
+
+            // 更新所有下落物品
+            gameState.fallingItems = gameState.fallingItems.filter(item => {
+                const itemElement = item.element;
+                const itemRect = itemElement.getBoundingClientRect();
+
+                // 更新物品位置（更慢的速度）
+                item.y += getCurrentSpeed();
+                itemElement.style.top = `${item.y}px`;
+
+                // 检测碰撞
+                if (checkCollision(itemRect, basketRect)) {
+                    handleCatch(item);
+                    return false;
+                }
+
+                // 检测是否超出画布
+                if (item.y > canvasRect.height) {
+                    // 如果掉落的是目标水果，重置连击
+                    if (item.isTarget) {
+                        gameState.combo = 0;
+                        updateComboDisplay();
+                    }
+                    itemElement.remove();
+                    return false;
+                }
+
+                return true;
+            });
+
+            gameState.gameLoopId = requestAnimationFrame(gameLoop);
+        }
+
+        /**
+         * 生成下落物品
+         */
+        function spawnItem() {
+            if (!gameState.isRunning) return;
+
+            const canvas = document.getElementById('gameCanvas');
+
+            // 随机决定生成什么：
+            // 40% 目标水果，35% 炸弹，25% 其他水果
+            const rand = Math.random();
+            let item;
+            let itemType;
+
+            if (rand < 0.40) {
+                // 生成目标水果
+                item = gameState.currentTarget;
+                itemType = 'target';
+            } else if (rand < 0.75) {
+                // 生成炸弹（占比35%）
+                item = BOMB_ITEMS[Math.floor(Math.random() * BOMB_ITEMS.length)];
+                itemType = 'bomb';
+            } else {
+                // 生成其他水果
+                const otherFruits = ALL_FRUITS.filter(f => f.emoji !== gameState.currentTarget.emoji);
+                item = otherFruits[Math.floor(Math.random() * otherFruits.length)];
+                itemType = 'other';
+            }
+
+            // 创建物品元素
+            const itemElement = document.createElement('div');
+            itemElement.className = `falling-item ${itemType}`;
+            itemElement.textContent = item.emoji;
+            itemElement.style.left = `${Math.random() * 80 + 10}%`;
+            itemElement.style.top = '-40px';
+
+            canvas.appendChild(itemElement);
+
+            // 添加到数组
+            gameState.fallingItems.push({
+                element: itemElement,
+                emoji: item.emoji,
+                name: item.name,
+                points: item.points || 1,
+                isTarget: itemType === 'target',
+                isBomb: itemType === 'bomb',
+                isOther: itemType === 'other',
+                type: itemType,
+                y: -40
+            });
+        }
+
+        /**
+         * 处理接住物品
+         */
+        function handleCatch(item) {
+            const basket = document.getElementById('fruitBasket');
+
+            if (item.isTarget) {
+                // 接住目标水果
+                gameState.combo++;
+                if (gameState.combo > gameState.maxCombo) {
+                    gameState.maxCombo = gameState.combo;
+                }
+
+                // 连击加分
+                const comboBonus = Math.min(gameState.combo, 5);
+                gameState.score += item.points * comboBonus;
+
+                // 播放成功音效
+                playSuccessSound();
+
+                // 显示连击
+                if (gameState.combo >= 2) {
+                    showCombo(gameState.combo);
+                }
+
+                // 篮子弹跳
+                basket.classList.add('catch');
+                setTimeout(() => basket.classList.remove('catch'), 200);
+
+                // 显示得分
+                showScorePopup(item.element, `+${item.points * comboBonus}`);
+
+                // 更新显示
+                updateScoreDisplay();
+                updateProgressDisplay();
+
+                // 检查是否通关
+                if (gameState.score >= gameState.targetScore) {
+                    showGameStatus('🎉 通关！');
+                    gameState.isSuccess = true;
+                    setTimeout(() => endGame(true), 1000);
+                }
+
+            } else if (item.isBomb) {
+                // 接住炸弹
+                gameState.combo = 0; // 重置连击
+                gameState.score = Math.max(0, gameState.score + item.points);
+
+                // 震动反馈
+                basket.classList.add('shake');
+                setTimeout(() => basket.classList.remove('shake'), 500);
+
+                // 显示扣分
+                showScorePopup(item.element, `${item.points}`, true);
+
+                // 更新显示
+                updateScoreDisplay();
+
+                // 检查是否失败（分数为0）
+                if (gameState.score <= 0) {
+                    showGameStatus('💥 失败！');
+                    playFailSound();
+                    setTimeout(() => endGame(false), 1000);
+                }
+
+            } else if (item.isOther) {
+                // 接住其他水果 - 立即失败！
+                basket.classList.add('wrong');
+                setTimeout(() => basket.classList.remove('wrong'), 500);
+
+                showGameStatus(`❌ 接错了！`);
+                playFailSound();
+
+                setTimeout(() => endGame(false), 1000);
+            }
+
+            // 移除物品
+            item.element.classList.add('caught');
+            setTimeout(() => item.element.remove(), 300);
+        }
+
+        /**
+         * 更新难度
+         */
+        function updateDifficulty() {
+            const elapsed = (Date.now() - gameState.startTime) / 1000;
+            const progress = gameState.score / gameState.targetScore;
+
+            // 根据进度和时长调整难度
+            if (progress > 0.8 || elapsed > 45) {
+                gameState.difficulty = 3;
+                gameState.baseSpeed = 2.0;
+            } else if (progress > 0.5 || elapsed > 25) {
+                gameState.difficulty = 2;
+                gameState.baseSpeed = 1.5;
+            } else {
+                gameState.difficulty = 1;
+                gameState.baseSpeed = 1.2;
+            }
+
+            updateDifficultyDisplay();
+        }
+
+        /**
+         * 碰撞检测
+         */
+        function checkCollision(itemRect, basketRect) {
+            return !(
+                itemRect.bottom < basketRect.top ||
+                itemRect.top > basketRect.bottom ||
+                itemRect.right < basketRect.left ||
+                itemRect.left > basketRect.right
+            );
+        }
+
+        /**
+         * 结束游戏
+         */
+        async function endGame(isWin) {
+            gameState.isRunning = false;
+
+            if (gameState.spawnInterval) {
+                clearInterval(gameState.spawnInterval);
+                gameState.spawnInterval = null;
+            }
+            if (gameState.gameLoopId) {
+                cancelAnimationFrame(gameState.gameLoopId);
+                gameState.gameLoopId = null;
+            }
+
+            // 计算奖励
+            const reward = calculateReward(isWin);
+
+            // 保存到后端
+            await saveGameResult(gameState.score, reward, isWin, gameState.maxCombo);
+
+            // 显示结果
+            showResultModal(isWin, reward);
+        }
+
+        /**
+         * 计算奖励
+         */
+        function calculateReward(isWin) {
+            if (!isWin) {
+                return Math.max(0, Math.floor(gameState.score * 0.5));
+            }
+            // 通关奖励 = 基础奖励 + 连击加成
+            const baseReward = 20;
+            const comboBonus = gameState.maxCombo * 2;
+            return baseReward + comboBonus;
+        }
+
+        /**
+         * 显示结果弹窗
+         */
+        function showResultModal(isWin, reward) {
+            const overlay = document.getElementById('resultOverlay');
+            const icon = document.getElementById('resultIcon');
+            const title = document.getElementById('resultTitle');
+
+            if (isWin) {
+                icon.textContent = '🎉';
+                title.textContent = '恭喜通关！';
+            } else {
+                icon.textContent = gameState.score <= 0 ? '💥' : '😿';
+                title.textContent = gameState.score <= 0 ? '分数归零！' : '游戏结束';
+            }
+
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('finalReward').textContent = reward;
+
+            overlay.classList.add('show');
+        }
+
+        /**
+         * 重新开始
+         */
+        function restartGame() {
+            document.getElementById('resultOverlay').classList.remove('show');
+
+            document.getElementById('startBtn').textContent = '开始游戏';
+            document.getElementById('startBtn').disabled = false;
+
+            clearFallingItems();
+
+            gameState.score = 0;
+            gameState.combo = 0;
+            updateScoreDisplay();
+            updateProgressDisplay();
+
+            document.getElementById('gameHint').classList.remove('hide');
+        }
+
+        /**
+         * 返回
+         */
+        function goBack() {
+            if (gameState.isRunning) {
+                gameState.isRunning = false;
+                if (gameState.spawnInterval) clearInterval(gameState.spawnInterval);
+                if (gameState.gameLoopId) cancelAnimationFrame(gameState.gameLoopId);
+            }
+
+            window.location.href = 'games.html';
+        }
+
+        // ========== UI更新函数 ==========
+
+        function updateBasketPosition() {
+            document.getElementById('fruitBasket').style.left = `${gameState.basketX}%`;
+        }
+
+        function updateScoreDisplay() {
+            document.getElementById('currentScore').textContent = gameState.score;
+            document.getElementById('comboCount').textContent = gameState.combo;
+
+            // 连击数颜色
+            const comboEl = document.getElementById('comboCount');
+            if (gameState.combo >= 5) {
+                comboEl.style.color = '#FF5722';
+            } else if (gameState.combo >= 3) {
+                comboEl.style.color = '#4CAF50';
+            } else {
+                comboEl.style.color = '#4CAF50';
+            }
+        }
+
+        function updateProgressDisplay() {
+            document.getElementById('progressIndicator').textContent = 
+                `进度: ${Math.min(gameState.score, gameState.targetScore)}/${gameState.targetScore}`;
+        }
+
+        function updateDifficultyDisplay() {
+            const stars = '★'.repeat(gameState.difficulty) + '☆'.repeat(3 - gameState.difficulty);
+            document.getElementById('difficultyIndicator').textContent = `速度: ${stars}`;
+        }
+
+        function showGameStatus(text) {
+            const status = document.getElementById('gameStatus');
+            status.textContent = text;
+            status.classList.remove('show');
+            void status.offsetWidth;
+            status.classList.add('show');
+        }
+
+        function showCombo(count) {
+            const comboEl = document.getElementById('comboDisplay');
+            comboEl.textContent = `🔥 ${count}连击！`;
+            comboEl.classList.remove('show');
+            void comboEl.offsetWidth;
+            comboEl.classList.add('show');
+        }
+
+        function showScorePopup(element, text, isNegative = false) {
+            const popup = document.createElement('div');
+            popup.textContent = text;
+            popup.style.cssText = `
+                position: absolute;
+                font-size: 20px;
+                font-weight: bold;
+                color: ${isNegative ? '#FF5252' : '#4CAF50'};
+                pointer-events: none;
+                z-index: 30;
+                left: ${element.style.left};
+                top: ${element.style.top};
+                animation: scorePopup 0.8s ease forwards;
+            `;
+
+            document.getElementById('gameCanvas').appendChild(popup);
+            setTimeout(() => popup.remove(), 800);
+        }
+
+        function clearFallingItems() {
+            gameState.fallingItems.forEach(item => {
+                if (item.element && item.element.parentNode) {
+                    item.element.remove();
+                }
+            });
+            gameState.fallingItems = [];
+        }
+
+        function getCurrentSpeed() {
+            return gameState.baseSpeed;
+        }
+
+        function getSpawnInterval() {
+            // 根据难度调整生成间隔（更慢）
+            return Math.max(1200, 2000 - gameState.difficulty * 300);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // ========== 后端接口 ==========
+
+        function getToken() {
+            return localStorage.getItem('token') || '';
+        }
+
+        async function saveGameResult(score, reward, isWin, maxCombo) {
+            try {
+                const response = await fetch('/api/game/catch-fruit/save', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        score: score,
+                        reward: reward,
+                        is_win: isWin,
+                        max_combo: maxCombo,
+                        target_fruit: gameState.currentTarget.emoji,
+                        game_type: 'catch_fruit_match'
+                    })
+                });
+
+                const result = await response.json();
+                console.log('游戏记录已保存:', result);
+                return result;
+            } catch (error) {
+                console.error('保存失败:', error);
+                return { code: 500, message: '网络错误' };
+            }
+        }
+
+        // 添加动画样式
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = `
+            @keyframes scorePopup {
+                0% {
+                    opacity: 1;
+                    transform: translateY(0) scale(1);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translateY(-50px) scale(1.5);
+                }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+    </script>
+</body>
+</html>

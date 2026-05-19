@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>伴宠 - 语音功能测试</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .test-item {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .test-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .test-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .test-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .test-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .test-btn:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .result-text {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .tips {
+            background: #e7f3ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .tips h3 {
+            margin: 0 0 10px;
+            color: #004085;
+        }
+        
+        .tips ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #004085;
+        }
+        
+        .tips li {
+            margin: 5px 0;
+        }
+        
+        .nav-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        
+        .nav-link:hover {
+            background: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔊 语音功能测试</h1>
+        
+        <div class="test-item">
+            <div class="test-title">
+                1️⃣ 语音识别（麦克风）
+                <span class="test-status status-warning" id="micStatus">检测中...</span>
+            </div>
+            <button class="test-btn" id="micTestBtn" onclick="testMicrophone()">
+                🎤 测试麦克风
+            </button>
+            <div class="result" id="micResult" style="display:none;">
+                <div class="result-text" id="micResultText"></div>
+            </div>
+        </div>
+        
+        <div class="test-item">
+            <div class="test-title">
+                2️⃣ 语音合成（发音）
+                <span class="test-status status-warning" id="ttsStatus">检测中...</span>
+            </div>
+            <button class="test-btn" id="ttsTestBtn" onclick="testSpeech()">
+                🔊 测试发音
+            </button>
+            <div class="result" id="ttsResult" style="display:none;">
+                <div class="result-text" id="ttsResultText"></div>
+            </div>
+        </div>
+        
+        <div class="test-item">
+            <div class="test-title">
+                3️⃣ 综合测试
+                <span class="test-status status-warning" id="fullStatus">待测试</span>
+            </div>
+            <button class="test-btn" id="fullTestBtn" onclick="testFullFunction()">
+                🐱 测试完整跟读功能
+            </button>
+            <div class="result" id="fullResult" style="display:none;">
+                <div class="result-text" id="fullResultText"></div>
+            </div>
+        </div>
+        
+        <div class="tips">
+            <h3>💡 测试提示</h3>
+            <ul>
+                <li>请允许浏览器使用麦克风权限</li>
+                <li>在安静的环境中进行测试</li>
+                <li>测试时请对准麦克风说话</li>
+                <li>如果测试失败，可以尝试刷新页面</li>
+            </ul>
+        </div>
+        
+        <a href="chat.html" class="nav-link">
+            ← 返回聊天页面
+        </a>
+    </div>
+    
+    <script>
+        // 检测语音识别
+        function checkSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            
+            if (SpeechRecognition) {
+                document.getElementById('micStatus').textContent = '✅ 支持';
+                document.getElementById('micStatus').className = 'test-status status-success';
+                return true;
+            } else {
+                document.getElementById('micStatus').textContent = '❌ 不支持';
+                document.getElementById('micStatus').className = 'test-status status-error';
+                document.getElementById('micTestBtn').disabled = true;
+                document.getElementById('micResult').style.display = 'block';
+                document.getElementById('micResultText').textContent = '您的浏览器不支持语音识别。建议使用Chrome或Safari浏览器。';
+                return false;
+            }
+        }
+        
+        // 检测语音合成
+        function checkSpeechSynthesis() {
+            if ('speechSynthesis' in window) {
+                document.getElementById('ttsStatus').textContent = '✅ 支持';
+                document.getElementById('ttsStatus').className = 'test-status status-success';
+                return true;
+            } else {
+                document.getElementById('ttsStatus').textContent = '❌ 不支持';
+                document.getElementById('ttsStatus').className = 'test-status status-error';
+                document.getElementById('ttsTestBtn').disabled = true;
+                document.getElementById('ttsResult').style.display = 'block';
+                document.getElementById('ttsResultText').textContent = '您的浏览器不支持语音合成。';
+                return false;
+            }
+        }
+        
+        // 测试麦克风
+        function testMicrophone() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            
+            if (!SpeechRecognition) {
+                alert('浏览器不支持语音识别');
+                return;
+            }
+            
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'zh-CN';
+            recognition.continuous = false;
+            
+            const btn = document.getElementById('micTestBtn');
+            btn.textContent = '🎤 请说话...';
+            btn.disabled = true;
+            
+            recognition.onstart = () => {
+                document.getElementById('micResult').style.display = 'block';
+                document.getElementById('micResultText').textContent = '正在监听，请对准麦克风说话...';
+            };
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('micResultText').textContent = `✅ 识别成功！\n您说的是：${transcript}`;
+                document.getElementById('micStatus').textContent = '✅ 正常';
+                btn.textContent = '🎤 重新测试';
+                btn.disabled = false;
+            };
+            
+            recognition.onerror = (event) => {
+                let errorMsg = '识别失败';
+                switch(event.error) {
+                    case 'not-allowed':
+                        errorMsg = '❌ 请允许麦克风权限';
+                        break;
+                    case 'no-speech':
+                        errorMsg = '❌ 没有检测到声音';
+                        break;
+                    case 'network':
+                        errorMsg = '❌ 网络错误';
+                        break;
+                }
+                document.getElementById('micResultText').textContent = errorMsg;
+                btn.textContent = '🎤 重新测试';
+                btn.disabled = false;
+            };
+            
+            recognition.onend = () => {
+                if (btn.textContent === '🎤 请说话...') {
+                    btn.textContent = '🎤 重新测试';
+                    btn.disabled = false;
+                }
+            };
+            
+            recognition.start();
+        }
+        
+        // 测试发音
+        function testSpeech() {
+            if (!('speechSynthesis' in window)) {
+                alert('浏览器不支持语音合成');
+                return;
+            }
+            
+            const btn = document.getElementById('ttsTestBtn');
+            btn.textContent = '🔊 正在发音...';
+            btn.disabled = true;
+            
+            const utterance = new SpeechSynthesisUtterance('你好，我是你的宠物！');
+            utterance.lang = 'zh-CN';
+            utterance.rate = 1.0;
+            
+            utterance.onend = () => {
+                document.getElementById('ttsResult').style.display = 'block';
+                document.getElementById('ttsResultText').textContent = '✅ 发音测试成功！您应该听到了宠物的说话声。';
+                btn.textContent = '🔊 重新测试';
+                btn.disabled = false;
+            };
+            
+            utterance.onerror = () => {
+                document.getElementById('ttsResult').style.display = 'block';
+                document.getElementById('ttsResultText').textContent = '❌ 发音测试失败';
+                btn.textContent = '🔊 重新测试';
+                btn.disabled = false;
+            };
+            
+            speechSynthesis.speak(utterance);
+        }
+        
+        // 完整测试
+        function testFullFunction() {
+            const btn = document.getElementById('fullTestBtn');
+            btn.textContent = '🎤 请说话...';
+            btn.disabled = true;
+            
+            // 同时测试语音识别和合成
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            
+            if (!SpeechRecognition) {
+                document.getElementById('fullResult').style.display = 'block';
+                document.getElementById('fullResultText').textContent = '❌ 您的浏览器不支持语音识别，无法进行完整测试。请使用Chrome或Safari浏览器。';
+                btn.textContent = '🐱 重新测试';
+                btn.disabled = false;
+                return;
+            }
+            
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'zh-CN';
+            
+            recognition.onstart = () => {
+                document.getElementById('fullResult').style.display = 'block';
+                document.getElementById('fullResultText').textContent = '🎤 正在监听，请说话...';
+            };
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                
+                // 宠物学说话
+                const utterance = new SpeechSynthesisUtterance(transcript);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 1.0;
+                
+                utterance.onend = () => {
+                    document.getElementById('fullResultText').textContent = `✅ 完美！\n您说："${transcript}"\n宠物学会了！现在可以进入聊天页面正常使用了！`;
+                    document.getElementById('fullStatus').textContent = '✅ 正常';
+                    document.getElementById('fullStatus').className = 'test-status status-success';
+                    btn.textContent = '🐱 重新测试';
+                    btn.disabled = false;
+                };
+                
+                speechSynthesis.speak(utterance);
+            };
+            
+            recognition.onerror = (event) => {
+                let errorMsg = '❌ 测试失败';
+                switch(event.error) {
+                    case 'not-allowed':
+                        errorMsg = '❌ 请允许麦克风权限';
+                        break;
+                    case 'no-speech':
+                        errorMsg = '❌ 没有检测到声音，请重试';
+                        break;
+                }
+                document.getElementById('fullResultText').textContent = errorMsg;
+                btn.textContent = '🐱 重新测试';
+                btn.disabled = false;
+            };
+            
+            recognition.start();
+        }
+        
+        // 页面加载时自动检测
+        window.onload = () => {
+            checkSpeechRecognition();
+            checkSpeechSynthesis();
+        };
+    </script>
+</body>
+</html>

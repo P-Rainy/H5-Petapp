@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>治愈小游戏 - 伴宠</title>
+    <style>
+        /* ========== 全局样式变量定义 ========== */
+        :root {
+            --primary-color: #FFD6D0;      /* 莫兰迪主色调 */
+            --primary-dark: #FFB5AD;       /* 深粉色 */
+            --primary-light: #FFEEE9;      /* 浅粉色 */
+            --text-color: #333333;         /* 主文字颜色 */
+            --text-light: #999999;         /* 次要文字颜色 */
+            --card-bg: #FFFFFF;            /* 卡片背景 */
+            --page-bg: #fcf7f5;            /* 浅米白背景 */
+            --border-color: #FFE4DF;       /* 边框颜色 */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow: 0 4px 20px rgba(255, 214, 208, 0.3);
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+        }
+
+        /* ========== 基础样式重置 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: var(--page-bg);
+            min-height: 100vh;
+            padding-bottom: 80px;
+            color: var(--text-color);
+        }
+
+        /* ========== 顶部导航栏 ========== */
+        .header {
+            background-color: var(--primary-color);
+            padding: 20px;
+            padding-top: calc(20px + env(safe-area-inset-top));
+            position: relative;
+        }
+
+        .header-title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        /* ========== 游戏卡片区 ========== */
+        .games-section {
+            padding: 15px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card:active {
+            transform: scale(0.98);
+        }
+
+        .game-icon {
+            font-size: 45px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .game-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-color);
+        }
+
+        .game-desc {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .game-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--primary-color);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .game-btn:active {
+            background: var(--primary-dark);
+            transform: scale(0.98);
+        }
+
+        /* 游戏卡片背景色 */
+        .game-cook { background: linear-gradient(135deg, #EDE7F6, #D1C4E9); }
+        .game-dress { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); }
+        .game-piano { background: linear-gradient(135deg, #FFF3E0, #FFE0B2); }
+        .game-fruit { background: linear-gradient(135deg, #FFECF0, #FFCDD2); }
+
+        /* ========== 今日任务栏 ========== */
+        .tasks-section {
+            padding: 0 15px;
+            margin-top: 20px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-color);
+        }
+
+        .tasks-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .task-icon {
+            font-size: 24px;
+        }
+
+        .task-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .task-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .task-reward {
+            font-size: 12px;
+            color: #E57373;
+            margin-top: 2px;
+        }
+
+        .task-btn {
+            padding: 6px 14px;
+            background: var(--primary-light);
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .task-btn.completed {
+            background: #A8E6CF;
+            color: #2E7D32;
+        }
+
+        .task-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ========== 底部全局导航栏 ========== */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            box-shadow: 0 -4px 20px var(--shadow);
+            padding: 10px 0;
+            padding-bottom: calc(10px + env(safe-area-inset-bottom));
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+        }
+
+        .tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .tab-icon {
+            font-size: 24px;
+        }
+
+        .tab-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        .tab-item.active .tab-label {
+            color: var(--primary-dark);
+        }
+
+        /* ========== 游戏弹窗样式 ========== */
+        .game-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-fast);
+        }
+
+        .game-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .game-modal {
+            width: 90%;
+            max-width: 350px;
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transform: scale(0.9);
+            transition: all var(--transition-fast);
+        }
+
+        .game-overlay.show .game-modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            background: var(--primary-color);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .modal-content {
+            padding: 20px;
+        }
+
+        /* ========== 宠物做饭游戏样式 ========== */
+        .cook-game {
+            display: none;
+        }
+
+        .cook-game.active {
+            display: block;
+        }
+
+        .ingredients-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .ingredient-item {
+            background: var(--primary-light);
+            border-radius: var(--radius-md);
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: 2px solid transparent;
+        }
+
+        .ingredient-item.selected {
+            border-color: var(--primary-color);
+            background: white;
+        }
+
+        .ingredient-icon {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .ingredient-name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .cook-progress {
+            height: 8px;
+            background: var(--primary-light);
+            border-radius: 4px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .cook-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .cook-result {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .cook-result.show {
+            display: block;
+        }
+
+        .result-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .result-desc {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 15px;
+        }
+
+        /* ========== 换装游戏样式 ========== */
+        .dress-game {
+            display: none;
+        }
+
+        .dress-game.active {
+            display: block;
+        }
+
+        .pet-preview {
+            width: 150px;
+            height: 150px;
+            background: var(--primary-light);
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .pet-accessory {
+            position: absolute;
+            font-size: 30px;
+            display: none;
+        }
+
+        .pet-accessory.hat { top: 10px; }
+        .pet-accessory.necklace { bottom: 30px; }
+        .pet-accessory.bow { top: 50%; right: 10px; }
+
+        .pet-accessory.show {
+            display: block;
+        }
+
+        .dress-categories {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+        }
+
+        .dress-category {
+            padding: 8px 16px;
+            background: var(--primary-light);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .dress-category.active {
+            background: var(--primary-color);
+        }
+
+        .dress-items {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .dress-item {
+            background: var(--primary-light);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: 2px solid transparent;
+        }
+
+        .dress-item.selected {
+            border-color: var(--primary-color);
+            background: white;
+        }
+
+        .dress-item.locked {
+            opacity: 0.5;
+        }
+
+        .dress-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .dress-name {
+            font-size: 10px;
+        }
+
+        /* ========== 记忆翻牌游戏样式 ========== */
+        .memory-game {
+            display: none;
+        }
+
+        .memory-game.active {
+            display: block;
+        }
+
+        .memory-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .memory-card {
+            aspect-ratio: 1;
+            background: var(--primary-color);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .memory-card.flipped {
+            background: white;
+        }
+
+        .memory-card.matched {
+            background: #A8E6CF;
+            opacity: 0.8;
+        }
+
+        .memory-card-inner {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backface-visibility: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .memory-card-back {
+            font-size: 20px;
+        }
+
+        .memory-card.flipped .memory-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* ========== 接水果游戏样式 ========== */
+        .fruit-game {
+            display: none;
+        }
+
+        .fruit-game.active {
+            display: block;
+        }
+
+        .fruit-game-area {
+            height: 300px;
+            background: linear-gradient(180deg, #E8F5E9, #C8E6C9);
+            border-radius: var(--radius-lg);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .fruit-basket {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 40px;
+            transition: left 0.1s linear;
+            z-index: 10;
+        }
+
+        .fruit-item {
+            position: absolute;
+            font-size: 28px;
+            transition: top 0.1s linear;
+        }
+
+        .fruit-item.bad {
+            opacity: 0.7;
+        }
+
+        .fruit-score {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        /* ========== 按钮样式 ========== */
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-color);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-primary:active {
+            background: var(--primary-dark);
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-light);
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* ========== Toast提示 ========== */
+        .toast {
+            position: fixed;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 300;
+            opacity: 0;
+            transition: all var(--transition-fast);
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- ========== 顶部导航栏 ========== -->
+    <div class="header">
+        <h1 class="header-title">🎮 治愈小游戏</h1>
+    </div>
+
+    <!-- ========== 游戏卡片区 ========== -->
+    <div class="games-section">
+        <div class="games-grid">
+            <!-- 宠物做饭 -->
+            <div class="game-card game-cook" onclick="openGame('cook')">
+                <span class="game-icon">🍳</span>
+                <div class="game-title">宠物做饭</div>
+                <div class="game-desc">制作美味宠物美食，获取丰厚奖励</div>
+                <button class="game-btn">开始制作</button>
+            </div>
+            
+            <!-- 一键换装 -->
+            <div class="game-card game-dress" onclick="openGame('dress')">
+                <span class="game-icon">👗</span>
+                <div class="game-title">一键换装</div>
+                <div class="game-desc">为宠物搭配精美装扮，解锁限定服饰</div>
+                <button class="game-btn">去换装</button>
+            </div>
+            
+            <!-- 宠物钢琴块 -->
+            <div class="game-card game-piano" onclick="window.location.href='pianoGame.html'">
+                <span class="game-icon">🎹</span>
+                <div class="game-title">宠物钢琴块</div>
+                <div class="game-desc">点击下落音符，弹奏美妙旋律</div>
+                <button class="game-btn">开始弹奏</button>
+            </div>
+            
+            <!-- 宠物消消乐 -->
+            <div class="game-card game-memory" onclick="window.location.href='matchGame.html'">
+                <span class="game-icon">🧩</span>
+                <div class="game-title">宠物消消乐</div>
+                <div class="game-desc">消除相同动物，挑战高分连击</div>
+                <button class="game-btn">开始消除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 今日任务栏 ========== -->
+    <div class="tasks-section">
+        <h2 class="section-title">📋 今日任务</h2>
+        <div class="tasks-card">
+            <div class="task-item">
+                <div class="task-info">
+                    <span class="task-icon">🍖</span>
+                    <div class="task-content">
+                        <span class="task-title">喂食宠物</span>
+                        <span class="task-reward">奖励：+10贝壳</span>
+                    </div>
+                </div>
+                <button class="task-btn" onclick="completeTask('feed')">去完成</button>
+            </div>
+            <div class="task-item">
+                <div class="task-info">
+                    <span class="task-icon">🛁</span>
+                    <div class="task-content">
+                        <span class="task-title">给宠物洗澡</span>
+                        <span class="task-reward">奖励：+15贝壳</span>
+                    </div>
+                </div>
+                <button class="task-btn" onclick="completeTask('bath')">去完成</button>
+            </div>
+            <div class="task-item">
+                <div class="task-info">
+                    <span class="task-icon">🎮</span>
+                    <div class="task-content">
+                        <span class="task-title">玩一次小游戏</span>
+                        <span class="task-reward">奖励：+20贝壳</span>
+                    </div>
+                </div>
+                <button class="task-btn" onclick="completeTask('game')">去完成</button>
+            </div>
+            <div class="task-item">
+                <div class="task-info">
+                    <span class="task-icon">💬</span>
+                    <div class="task-content">
+                        <span class="task-title">与宠物聊天</span>
+                        <span class="task-reward">奖励：+10贝壳</span>
+                    </div>
+                </div>
+                <button class="task-btn completed">已完成</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 底部全局导航栏 ========== -->
+    <div class="tab-bar">
+        <button class="tab-item" onclick="navigateTo('main.html')">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">首页</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('levels.html')">
+            <span class="tab-icon">🎮</span>
+            <span class="tab-label">关卡</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('chat.html')">
+            <span class="tab-icon">💬</span>
+            <span class="tab-label">聊天</span>
+        </button>
+        <button class="tab-item active" onclick="navigateTo('profile.html')">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">我的</span>
+        </button>
+    </div>
+
+    <!-- ========== 游戏弹窗 ========== -->
+    <div class="game-overlay" id="gameOverlay">
+        <div class="game-modal">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">游戏标题</div>
+            </div>
+            <div class="modal-content">
+                <!-- 宠物做饭游戏 -->
+                <div class="cook-game" id="cookGame">
+                    <div class="ingredients-grid">
+                        <div class="ingredient-item" onclick="selectIngredient(1)">
+                            <span class="ingredient-icon">🥩</span>
+                            <span class="ingredient-name">肉</span>
+                        </div>
+                        <div class="ingredient-item" onclick="selectIngredient(2)">
+                            <span class="ingredient-icon">🥕</span>
+                            <span class="ingredient-name">胡萝卜</span>
+                        </div>
+                        <div class="ingredient-item" onclick="selectIngredient(3)">
+                            <span class="ingredient-icon">🍚</span>
+                            <span class="ingredient-name">米饭</span>
+                        </div>
+                        <div class="ingredient-item" onclick="selectIngredient(4)">
+                            <span class="ingredient-icon">🥛</span>
+                            <span class="ingredient-name">牛奶</span>
+                        </div>
+                        <div class="ingredient-item" onclick="selectIngredient(5)">
+                            <span class="ingredient-icon">🍳</span>
+                            <span class="ingredient-name">蛋</span>
+                        </div>
+                        <div class="ingredient-item" onclick="selectIngredient(6)">
+                            <span class="ingredient-icon">🐟</span>
+                            <span class="ingredient-name">鱼</span>
+                        </div>
+                    </div>
+                    <div class="cook-progress">
+                        <div class="cook-progress-bar" id="cookProgress"></div>
+                    </div>
+                    <button class="btn-primary" onclick="startCooking()" id="cookBtn">开始烹饪</button>
+                    <div class="cook-result" id="cookResult">
+                        <span class="result-icon" id="cookResultIcon">🍖</span>
+                        <div class="result-title" id="cookResultTitle">烹饪成功！</div>
+                        <div class="result-desc" id="cookResultDesc">美味的宠物料理完成了</div>
+                        <button class="btn-primary" onclick="collectCookReward()">领取奖励</button>
+                    </div>
+                    <button class="btn-secondary" onclick="closeGame()">关闭</button>
+                </div>
+
+                <!-- 换装游戏 -->
+                <div class="dress-game" id="dressGame">
+                    <div class="pet-preview" id="petPreview">🐱</div>
+                    <div class="pet-accessory hat" id="petHat">🎩</div>
+                    <div class="pet-accessory necklace" id="petNecklace">💎</div>
+                    <div class="pet-accessory bow" id="petBow">🎀</div>
+                    
+                    <div class="dress-categories">
+                        <div class="dress-category active" onclick="changeDressCategory('hat')">帽子</div>
+                        <div class="dress-category" onclick="changeDressCategory('necklace')">项链</div>
+                        <div class="dress-category" onclick="changeDressCategory('bow')">领结</div>
+                    </div>
+                    
+                    <div class="dress-items" id="dressItems">
+                        <div class="dress-item" onclick="selectDress('hat', '🎩')">
+                            <span class="dress-icon">🎩</span>
+                            <span class="dress-name">礼帽</span>
+                        </div>
+                        <div class="dress-item" onclick="selectDress('hat', '🎒')">
+                            <span class="dress-icon">🎒</span>
+                            <span class="dress-name">背包</span>
+                        </div>
+                        <div class="dress-item locked" onclick="showLockHint()">
+                            <span class="dress-icon">👑</span>
+                            <span class="dress-name">皇冠</span>
+                        </div>
+                        <div class="dress-item" onclick="selectDress('hat', '🎀')">
+                            <span class="dress-icon">🎀</span>
+                            <span class="dress-name">蝴蝶结</span>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="saveDress()">保存装扮</button>
+                    <button class="btn-secondary" onclick="closeGame()">关闭</button>
+                </div>
+
+                <!-- 记忆翻牌游戏 -->
+                <div class="memory-game" id="memoryGame">
+                    <div class="memory-stats">
+                        <span>⏱️ 时间: <span id="memoryTime">0</span>s</span>
+                        <span>🎯 得分: <span id="memoryScore">0</span></span>
+                    </div>
+                    <div class="memory-grid" id="memoryGrid"></div>
+                    <button class="btn-primary" onclick="startMemoryGame()">开始游戏</button>
+                    <button class="btn-secondary" onclick="closeGame()">关闭</button>
+                </div>
+
+                <!-- 接水果游戏 -->
+                <div class="fruit-game" id="fruitGame">
+                    <div class="fruit-game-area" id="fruitArea">
+                        <div class="fruit-basket" id="fruitBasket">🧺</div>
+                    </div>
+                    <div class="fruit-score">🎯 得分: <span id="fruitScore">0</span></div>
+                    <button class="btn-primary" onclick="startFruitGame()">开始游戏</button>
+                    <button class="btn-secondary" onclick="closeGame()">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== Toast提示 ========== -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ========== 全局变量 ==========
+        let currentGame = '';
+        let selectedIngredients = [];
+        let cookProgress = 0;
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let memoryScore = 0;
+        let memoryTimer = null;
+        let memoryTime = 0;
+        let fruitScore = 0;
+        let fruitBasketX = 50;
+        let fruitItems = [];
+        let fruitGameRunning = false;
+        let fruitInterval = null;
+
+        // ========== 页面加载初始化 ==========
+        document.addEventListener('DOMContentLoaded', async () => {
+            // 可以在这里加载游戏相关数据
+        });
+
+        // ========== 游戏入口函数 ==========
+
+        /**
+         * 打开游戏弹窗
+         */
+        function openGame(gameType) {
+            currentGame = gameType;
+            
+            // 重置游戏状态
+            resetGameState(gameType);
+            
+            // 显示对应的游戏
+            document.getElementById('cookGame').classList.remove('active');
+            document.getElementById('dressGame').classList.remove('active');
+            document.getElementById('memoryGame').classList.remove('active');
+            document.getElementById('fruitGame').classList.remove('active');
+            
+            document.getElementById(`${gameType}Game`).classList.add('active');
+            
+            // 更新标题
+            const titles = {
+                cook: '🍳 宠物做饭',
+                dress: '👗 一键换装',
+                memory: '🧩 记忆翻牌',
+                fruit: '🎯 接水果'
+            };
+            document.getElementById('modalTitle').textContent = titles[gameType];
+            
+            // 显示弹窗
+            document.getElementById('gameOverlay').classList.add('show');
+        }
+
+        /**
+         * 重置游戏状态
+         */
+        function resetGameState(gameType) {
+            switch(gameType) {
+                case 'cook':
+                    selectedIngredients = [];
+                    cookProgress = 0;
+                    document.getElementById('cookProgress').style.width = '0%';
+                    document.getElementById('cookResult').classList.remove('show');
+                    document.querySelectorAll('.ingredient-item').forEach(item => {
+                        item.classList.remove('selected');
+                    });
+                    break;
+                case 'memory':
+                    memoryScore = 0;
+                    memoryTime = 0;
+                    matchedPairs = 0;
+                    flippedCards = [];
+                    document.getElementById('memoryScore').textContent = '0';
+                    document.getElementById('memoryTime').textContent = '0';
+                    break;
+                case 'fruit':
+                    fruitScore = 0;
+                    fruitBasketX = 50;
+                    fruitItems = [];
+                    document.getElementById('fruitScore').textContent = '0';
+                    document.getElementById('fruitBasket').style.left = '50%';
+                    break;
+            }
+        }
+
+        /**
+         * 关闭游戏弹窗
+         */
+        function closeGame() {
+            // 停止游戏
+            if (memoryTimer) {
+                clearInterval(memoryTimer);
+                memoryTimer = null;
+            }
+            if (fruitInterval) {
+                clearInterval(fruitInterval);
+                fruitInterval = null;
+            }
+            fruitGameRunning = false;
+            
+            document.getElementById('gameOverlay').classList.remove('show');
+        }
+
+        // ========== 宠物做饭游戏 ==========
+
+        /**
+         * 选择食材
+         */
+        function selectIngredient(id) {
+            const item = event.target.closest('.ingredient-item');
+            
+            if (item.classList.contains('selected')) {
+                item.classList.remove('selected');
+                selectedIngredients = selectedIngredients.filter(i => i !== id);
+            } else {
+                if (selectedIngredients.length >= 3) {
+                    showToast('最多选择3种食材');
+                    return;
+                }
+                item.classList.add('selected');
+                selectedIngredients.push(id);
+            }
+            
+            // 更新按钮状态
+            const btn = document.getElementById('cookBtn');
+            btn.textContent = selectedIngredients.length > 0 ? '开始烹饪' : '选择食材';
+        }
+
+        /**
+         * 开始烹饪
+         */
+        function startCooking() {
+            if (selectedIngredients.length === 0) {
+                showToast('请先选择食材');
+                return;
+            }
+            
+            // 烹饪动画
+            cookProgress = 0;
+            const progressBar = document.getElementById('cookProgress');
+            
+            const cookInterval = setInterval(() => {
+                cookProgress += 5;
+                progressBar.style.width = `${cookProgress}%`;
+                
+                if (cookProgress >= 100) {
+                    clearInterval(cookInterval);
+                    showCookResult();
+                }
+            }, 100);
+        }
+
+        /**
+         * 显示烹饪结果
+         */
+        function showCookResult() {
+            const resultIcon = document.getElementById('cookResultIcon');
+            const resultTitle = document.getElementById('cookResultTitle');
+            const resultDesc = document.getElementById('cookResultDesc');
+            
+            // 根据选择的食材生成不同的料理
+            const dishes = [
+                { icon: '🍖', title: '美味肉排', desc: '营养丰富的宠物大餐！' },
+                { icon: '🍛', title: '宠物拌饭', desc: '香气扑鼻的美味料理！' },
+                { icon: '🍲', title: '营养汤品', desc: '滋补养生的宠物汤！' },
+                { icon: '🍰', title: '宠物蛋糕', desc: '香甜可口的小甜点！' }
+            ];
+            
+            const randomDish = dishes[Math.floor(Math.random() * dishes.length)];
+            
+            resultIcon.textContent = randomDish.icon;
+            resultTitle.textContent = randomDish.title;
+            resultDesc.textContent = randomDish.desc;
+            
+            document.getElementById('cookResult').classList.add('show');
+        }
+
+        /**
+         * 领取烹饪奖励
+         */
+        async function collectCookReward() {
+            const reward = Math.floor(Math.random() * 20) + 10; // 10-30贝壳
+            
+            try {
+                // 调用后端接口领取奖励
+                const result = await apiAddShells(reward);
+                
+                if (result.code === 200) {
+                    showModal('🎉 奖励领取成功', `获得 ${reward} 贝壳！`, '🎉');
+                } else {
+                    showToast('领取失败');
+                }
+            } catch (error) {
+                showToast('领取失败');
+            }
+            
+            closeGame();
+        }
+
+        // ========== 一键换装游戏 ==========
+
+        /**
+         * 切换装扮分类
+         */
+        function changeDressCategory(category) {
+            // 更新分类按钮状态
+            document.querySelectorAll('.dress-category').forEach(cat => {
+                cat.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 更新装扮列表
+            const dressItems = {
+                hat: [
+                    { icon: '🎩', name: '礼帽' },
+                    { icon: '🎒', name: '背包' },
+                    { icon: '👑', name: '皇冠', locked: true },
+                    { icon: '🎀', name: '蝴蝶结' }
+                ],
+                necklace: [
+                    { icon: '💎', name: '钻石项链' },
+                    { icon: '🎀', name: '丝带' },
+                    { icon: '⭐', name: '星星项链', locked: true },
+                    { icon: '💜', name: '紫水晶' }
+                ],
+                bow: [
+                    { icon: '🎀', name: '粉蝴蝶结' },
+                    { icon: '🎗️', name: '丝带结' },
+                    { icon: '🏆', name: '奖章', locked: true },
+                    { icon: '🌸', name: '花朵' }
+                ]
+            };
+            
+            const items = dressItems[category];
+            const container = document.getElementById('dressItems');
+            
+            container.innerHTML = items.map(item => `
+                <div class="dress-item ${item.locked ? 'locked' : ''}" onclick="${item.locked ? 'showLockHint()' : `selectDress('${category}', '${item.icon}')`}">
+                    <span class="dress-icon">${item.icon}</span>
+                    <span class="dress-name">${item.name}</span>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * 选择装扮
+         */
+        function selectDress(type, icon) {
+            // 移除所有同类装扮的显示
+            document.querySelectorAll(`.pet-accessory.${type}`).forEach(item => {
+                item.classList.remove('show');
+            });
+            
+            // 显示选中的装扮
+            const element = document.getElementById(`pet${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            element.textContent = icon;
+            element.classList.add('show');
+        }
+
+        /**
+         * 显示锁定提示
+         */
+        function showLockHint() {
+            showToast('该装扮尚未解锁');
+        }
+
+        /**
+         * 保存装扮
+         */
+        async function saveDress() {
+            try {
+                // 获取当前装扮状态
+                const hat = document.getElementById('petHat').classList.contains('show') 
+                    ? document.getElementById('petHat').textContent : '';
+                const necklace = document.getElementById('petNecklace').classList.contains('show') 
+                    ? document.getElementById('petNecklace').textContent : '';
+                const bow = document.getElementById('petBow').classList.contains('show') 
+                    ? document.getElementById('petBow').textContent : '';
+                
+                // 调用后端接口保存装扮
+                const result = await apiSaveDress({ hat, necklace, bow });
+                
+                if (result.code === 200) {
+                    showModal('💾 保存成功', '装扮已保存！', '💾');
+                } else {
+                    showToast('保存失败');
+                }
+            } catch (error) {
+                showToast('保存失败');
+            }
+            
+            closeGame();
+        }
+
+        // ========== 记忆翻牌游戏 ==========
+
+        /**
+         * 开始记忆翻牌游戏
+         */
+        function startMemoryGame() {
+            // 生成卡片
+            const icons = ['🐱', '🐶', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯'];
+            memoryCards = [...icons, ...icons];
+            
+            // 随机打乱
+            memoryCards.sort(() => Math.random() - 0.5);
+            
+            // 创建卡片元素
+            const grid = document.getElementById('memoryGrid');
+            grid.innerHTML = memoryCards.map((icon, index) => `
+                <div class="memory-card" onclick="flipCard(${index})">
+                    <span>${icon}</span>
+                </div>
+            `).join('');
+            
+            // 开始计时
+            memoryTime = 0;
+            memoryScore = 0;
+            matchedPairs = 0;
+            
+            memoryTimer = setInterval(() => {
+                memoryTime++;
+                document.getElementById('memoryTime').textContent = memoryTime;
+            }, 1000);
+        }
+
+        /**
+         * 翻牌
+         */
+        function flipCard(index) {
+            const cards = document.querySelectorAll('.memory-card');
+            const card = cards[index];
+            
+            // 不能翻转已匹配或已翻开的卡片
+            if (card.classList.contains('matched') || card.classList.contains('flipped')) {
+                return;
+            }
+            
+            // 限制同时翻开的卡片数量
+            if (flippedCards.length >= 2) {
+                return;
+            }
+            
+            // 翻开卡片
+            card.classList.add('flipped');
+            flippedCards.push({ index, icon: memoryCards[index] });
+            
+            // 如果翻开了两张卡片
+            if (flippedCards.length === 2) {
+                checkMatch();
+            }
+        }
+
+        /**
+         * 检查匹配
+         */
+        function checkMatch() {
+            const [first, second] = flippedCards;
+            const cards = document.querySelectorAll('.memory-card');
+            
+            if (first.icon === second.icon) {
+                // 匹配成功
+                setTimeout(() => {
+                    cards[first.index].classList.add('matched');
+                    cards[second.index].classList.add('matched');
+                    matchedPairs++;
+                    memoryScore += 10;
+                    document.getElementById('memoryScore').textContent = memoryScore;
+                    
+                    flippedCards = [];
+                    
+                    // 检查是否完成
+                    if (matchedPairs === memoryCards.length / 2) {
+                        endMemoryGame(true);
+                    }
+                }, 500);
+            } else {
+                // 匹配失败
+                setTimeout(() => {
+                    cards[first.index].classList.remove('flipped');
+                    cards[second.index].classList.remove('flipped');
+                    flippedCards = [];
+                }, 1000);
+            }
+        }
+
+        /**
+         * 结束记忆游戏
+         */
+        function endMemoryGame(won) {
+            clearInterval(memoryTimer);
+            memoryTimer = null;
+            
+            if (won) {
+                const reward = Math.max(10, 50 - memoryTime);
+                showModal(`🎉 恭喜通关！`, `用时 ${memoryTime}秒，得分 ${memoryScore}，获得 ${reward} 贝壳`, '🎉');
+            }
+        }
+
+        // ========== 接水果游戏 ==========
+
+        /**
+         * 开始接水果游戏
+         */
+        function startFruitGame() {
+            fruitScore = 0;
+            fruitBasketX = 50;
+            fruitItems = [];
+            fruitGameRunning = true;
+            
+            document.getElementById('fruitScore').textContent = '0';
+            document.getElementById('fruitArea').innerHTML = '<div class="fruit-basket" id="fruitBasket">🧺</div>';
+            
+            // 开始生成水果
+            fruitInterval = setInterval(() => {
+                spawnFruit();
+            }, 1000);
+            
+            // 开始游戏循环
+            gameLoop();
+        }
+
+        /**
+         * 生成水果
+         */
+        function spawnFruit() {
+            if (!fruitGameRunning) return;
+            
+            const fruits = ['🍎', '🍊', '🍋', '🍇', '🍓', '🍑', '🍒'];
+            const badItems = ['💣', '💀'];
+            
+            const isBad = Math.random() < 0.2; // 20%概率生成坏物品
+            const item = isBad ? badItems[Math.floor(Math.random() * badItems.length)] : fruits[Math.floor(Math.random() * fruits.length)];
+            
+            const fruit = document.createElement('div');
+            fruit.className = `fruit-item ${isBad ? 'bad' : ''}`;
+            fruit.textContent = item;
+            fruit.style.left = `${Math.random() * 80 + 10}%`;
+            fruit.style.top = '-30px';
+            fruit.dataset.score = isBad ? -10 : 10;
+            
+            document.getElementById('fruitArea').appendChild(fruit);
+            fruitItems.push(fruit);
+        }
+
+        /**
+         * 游戏循环
+         */
+        function gameLoop() {
+            if (!fruitGameRunning) return;
+            
+            const basket = document.getElementById('fruitBasket');
+            const area = document.getElementById('fruitArea');
+            const areaRect = area.getBoundingClientRect();
+            
+            // 更新水果位置
+            fruitItems = fruitItems.filter(fruit => {
+                const top = parseFloat(fruit.style.top) || 0;
+                fruit.style.top = `${top + 3}px`;
+                
+                // 检查是否接住
+                const fruitRect = fruit.getBoundingClientRect();
+                const basketRect = basket.getBoundingClientRect();
+                
+                if (fruitRect.bottom >= basketRect.top && 
+                    fruitRect.left < basketRect.right && 
+                    fruitRect.right > basketRect.left &&
+                    fruitRect.top < basketRect.bottom) {
+                    
+                    const score = parseInt(fruit.dataset.score);
+                    fruitScore += score;
+                    document.getElementById('fruitScore').textContent = fruitScore;
+                    
+                    if (score < 0) {
+                        // 接到坏物品，游戏结束
+                        endFruitGame();
+                    }
+                    
+                    fruit.remove();
+                    return false;
+                }
+                
+                // 检查是否掉出屏幕
+                if (top > areaRect.height) {
+                    fruit.remove();
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            // 继续游戏循环
+            requestAnimationFrame(gameLoop);
+        }
+
+        /**
+         * 结束接水果游戏
+         */
+        function endFruitGame() {
+            fruitGameRunning = false;
+            clearInterval(fruitInterval);
+            
+            const reward = Math.floor(fruitScore / 2);
+            if (reward > 0) {
+                showModal(`🎯 游戏结束`, `得分 ${fruitScore}，获得 ${reward} 贝壳`, '🎯');
+            } else {
+                showModal(`😿 游戏结束`, `得分 ${fruitScore}，再接再厉！`, '😿');
+            }
+        }
+
+        // ========== 触屏控制接水果 ==========
+        let touchStartX = 0;
+
+        document.getElementById('fruitArea').addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+        });
+
+        document.getElementById('fruitArea').addEventListener('touchmove', (e) => {
+            if (!fruitGameRunning) return;
+            
+            const touchX = e.touches[0].clientX;
+            const deltaX = (touchX - touchStartX) / 5;
+            touchStartX = touchX;
+            
+            fruitBasketX += deltaX;
+            fruitBasketX = Math.max(10, Math.min(90, fruitBasketX));
+            
+            document.getElementById('fruitBasket').style.left = `${fruitBasketX}%`;
+        });
+
+        // ========== 任务系统 ==========
+
+        /**
+         * 完成任务
+         */
+        async function completeTask(taskType) {
+            const taskMap = {
+                feed: { name: '喂食宠物', reward: 10 },
+                bath: { name: '给宠物洗澡', reward: 15 },
+                game: { name: '玩一次小游戏', reward: 20 }
+            };
+            
+            const task = taskMap[taskType];
+            
+            try {
+                // 调用后端接口完成任务
+                const result = await apiCompleteTask(taskType);
+                
+                if (result.code === 200) {
+                    showModal('✅ 任务完成', `完成「${task.name}」，获得 ${task.reward} 贝壳！`, '✅');
+                    // 更新按钮状态
+                    event.target.textContent = '已完成';
+                    event.target.classList.add('completed');
+                    event.target.onclick = null;
+                } else {
+                    showToast(result.message || '任务完成失败');
+                }
+            } catch (error) {
+                showToast('任务完成失败');
+            }
+        }
+
+        // ========== 后端接口请求函数 ==========
+
+        /**
+         * 获取JWT Token
+         */
+        function getToken() {
+            return localStorage.getItem('token') || '';
+        }
+
+        /**
+         * 添加贝壳
+         */
+        async function apiAddShells(amount) {
+            try {
+                const response = await fetch('/api/assets/add-shells', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ amount })
+                });
+                return await response.json();
+            } catch (error) {
+                return { code: 500, message: '网络错误' };
+            }
+        }
+
+        /**
+         * 保存装扮
+         */
+        async function apiSaveDress(dress) {
+            try {
+                const response = await fetch('/api/pet/save-dress', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(dress)
+                });
+                return await response.json();
+            } catch (error) {
+                return { code: 500, message: '网络错误' };
+            }
+        }
+
+        /**
+         * 完成任务
+         */
+        async function apiCompleteTask(taskType) {
+            try {
+                const response = await fetch('/api/tasks/complete', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${getToken()}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ task_type: taskType })
+                });
+                return await response.json();
+            } catch (error) {
+                return { code: 500, message: '网络错误' };
+            }
+        }
+
+        // ========== UI辅助函数 ==========
+
+        /**
+         * 显示弹窗
+         */
+        function showModal(title, text, icon) {
+            // 创建临时弹窗
+            const modal = document.createElement('div');
+            modal.className = 'game-overlay show';
+            modal.innerHTML = `
+                <div class="game-modal">
+                    <div class="modal-header">
+                        <div class="modal-title">${icon} ${title}</div>
+                    </div>
+                    <div class="modal-content" style="text-align:center;">
+                        <p style="margin-bottom:20px;">${text}</p>
+                        <button class="btn-primary" onclick="this.closest('.game-overlay').remove()">确定</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        /**
+         * 显示Toast提示
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        /**
+         * 导航到其他页面
+         */
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+    </script>
+</body>
+</html>

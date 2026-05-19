@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>伴宠 - 登录</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--background-color) 100%);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .login-logo {
+            width: 120px;
+            height: 120px;
+            background: var(--primary-color);
+            border-radius: var(--border-radius-full);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            box-shadow: 0 8px 20px rgba(255, 214, 208, 0.4);
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        .login-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+        
+        .login-subtitle {
+            font-size: 16px;
+            color: var(--text-light);
+        }
+        
+        .login-form {
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .login-tab {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--primary-light);
+            background: var(--card-bg);
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+            text-align: center;
+        }
+        
+        .login-tab.active {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: var(--text-color);
+        }
+        
+        .login-panel {
+            display: none;
+        }
+        
+        .login-panel.active {
+            display: block;
+        }
+        
+        .login-footer {
+            margin-top: 30px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+        
+        .login-footer a {
+            color: var(--primary-dark);
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-header">
+            <div class="login-logo">🐾</div>
+            <h1 class="login-title">伴 宠</h1>
+            <p class="login-subtitle">治愈系陪伴宠养成</p>
+        </div>
+        
+        <div class="login-tabs">
+            <button class="login-tab active" onclick="switchTab('login')">登录</button>
+            <button class="login-tab" onclick="switchTab('register')">注册</button>
+        </div>
+        
+        <!-- 登录面板 -->
+        <div class="login-panel active" id="login-panel">
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label class="input-label">用户名</label>
+                    <input type="text" class="input-field" id="login-username" placeholder="请输入用户名" required>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">密码</label>
+                    <input type="password" class="input-field" id="login-password" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-large btn-block mt-lg">
+                    登 录
+                </button>
+            </form>
+        </div>
+        
+        <!-- 注册面板 -->
+        <div class="login-panel" id="register-panel">
+            <form class="login-form" onsubmit="handleRegister(event)">
+                <div class="input-group">
+                    <label class="input-label">用户名</label>
+                    <input type="text" class="input-field" id="reg-username" placeholder="请输入用户名" required>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">昵称</label>
+                    <input type="text" class="input-field" id="reg-nickname" placeholder="请输入昵称">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">密码</label>
+                    <input type="password" class="input-field" id="reg-password" placeholder="请输入密码" required>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">确认密码</label>
+                    <input type="password" class="input-field" id="reg-confirm" placeholder="请再次输入密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-large btn-block mt-lg">
+                    注 册
+                </button>
+            </form>
+        </div>
+        
+        <div class="login-footer">
+            <p>登录即表示同意<a href="#">用户协议</a></p>
+        </div>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script>
+        // 切换登录/注册标签
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.login-tab');
+            const panels = document.querySelectorAll('.login-panel');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            panels.forEach(p => p.classList.remove('active'));
+            
+            if (tab === 'login') {
+                tabs[0].classList.add('active');
+                panels[0].classList.add('active');
+            } else {
+                tabs[1].classList.add('active');
+                panels[1].classList.add('active');
+            }
+        }
+        
+        // 处理登录
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            try {
+                Utils.showToast('登录中...');
+                const result = await AuthAPI.login(username, password);
+                
+                Utils.showToast('登录成功！');
+                
+                // 检查是否有宠物
+                setTimeout(async () => {
+                    try {
+                        const petInfo = await PetAPI.getInfo();
+                        window.location.href = 'main.html';
+                    } catch (e) {
+                        // 没有宠物，跳转到创建页面
+                        window.location.href = 'create-pet.html';
+                    }
+                }, 500);
+                
+            } catch (error) {
+                Utils.showToast(error.message || '登录失败');
+            }
+        }
+        
+        // 处理注册
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('reg-username').value;
+            const nickname = document.getElementById('reg-nickname').value;
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+            
+            if (password !== confirm) {
+                Utils.showToast('两次密码输入不一致');
+                return;
+            }
+            
+            if (password.length < 6) {
+                Utils.showToast('密码长度至少6位');
+                return;
+            }
+            
+            try {
+                Utils.showToast('注册中...');
+                await AuthAPI.register(username, password, nickname);
+                
+                Utils.showToast('注册成功！请登录');
+                switchTab('login');
+                
+                // 自动填充用户名
+                document.getElementById('login-username').value = username;
+                
+            } catch (error) {
+                Utils.showToast(error.message || '注册失败');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>手势控制粒子爱心</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .instructions h2 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .instructions p {
+            font-size: 14px;
+            opacity: 0.7;
+            margin: 5px 0;
+        }
+
+        .status {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: rgba(255, 214, 208, 0.9);
+            font-size: 16px;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .btn-back {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background: rgba(255, 214, 208, 0.2);
+            border: 1px solid rgba(255, 214, 208, 0.5);
+            border-radius: 25px;
+            color: #FFD6D0;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 20;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 214, 208, 0.4);
+            transform: scale(1.05);
+        }
+
+        .btn-back:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="btn-back" onclick="goBack()">← 返回</button>
+        
+        <canvas id="canvas"></canvas>
+        
+        <div class="status" id="status">
+            💕 靠近屏幕中心聚集爱心
+        </div>
+        
+        <div class="instructions">
+            <h2>💕 手势控制</h2>
+            <p>• 移动手指靠近中心 → 爱心聚集</p>
+            <p>• 移动手指远离中心 → 爱心散开</p>
+            <p>• 点击屏幕 → 触发爱心爆发</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const statusEl = document.getElementById('status');
+        
+        let particles = [];
+        let mouseX = -1000;
+        let mouseY = -1000;
+        let isMouseInCanvas = false;
+        let animationId;
+        
+        const PARTICLE_COUNT = 150;
+        const HEART_SIZE = 60;
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        function createHeartShape(centerX, centerY, scale) {
+            const points = [];
+            const size = HEART_SIZE * scale;
+            
+            for (let t = 0; t < Math.PI * 2; t += 0.05) {
+                const x = size * 16 * Math.pow(Math.sin(t), 3);
+                const y = -size * (13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+                points.push({ x: centerX + x, y: centerY + y });
+            }
+            
+            return points;
+        }
+        
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            
+            reset() {
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                const angle = Math.random() * Math.PI * 2;
+                const radius = Math.random() * Math.max(canvas.width, canvas.height) * 0.8;
+                
+                this.x = centerX + Math.cos(angle) * radius;
+                this.y = centerY + Math.sin(angle) * radius;
+                
+                this.targetX = this.x;
+                this.targetY = this.y;
+                
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = (Math.random() - 0.5) * 2;
+                
+                this.size = Math.random() * 8 + 4;
+                this.color = `rgba(255, ${180 + Math.random() * 75}, ${180 + Math.random() * 50}, ${0.7 + Math.random() * 0.3})`;
+                
+                this.pulseOffset = Math.random() * Math.PI * 2;
+                this.pulseSpeed = 0.02 + Math.random() * 0.03;
+            }
+            
+            update(deltaTime) {
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                
+                const distToCenter = Math.sqrt(
+                    Math.pow(mouseX - centerX, 2) + Math.pow(mouseY - centerY, 2)
+                );
+                const maxDist = Math.max(canvas.width, canvas.height) * 0.6;
+                const attraction = Math.max(0, Math.min(1, 1 - distToCenter / maxDist));
+                
+                let targetX = centerX;
+                let targetY = centerY;
+                
+                if (attraction > 0) {
+                    const heartPoints = createHeartShape(centerX, centerY, 1.5);
+                    if (heartPoints.length > 0) {
+                        const heartIndex = Math.abs(Math.floor((this.x + this.y) % heartPoints.length)) % heartPoints.length;
+                        const targetPoint = heartPoints[heartIndex];
+                        targetX = targetPoint.x;
+                        targetY = targetPoint.y;
+                    }
+                }
+                
+                const scatterX = centerX + (Math.random() - 0.5) * canvas.width * 1.2;
+                const scatterY = centerY + (Math.random() - 0.5) * canvas.height * 1.2;
+                
+                this.targetX = targetX * attraction + scatterX * (1 - attraction);
+                this.targetY = targetY * attraction + scatterY * (1 - attraction);
+                
+                const dx = this.targetX - this.x;
+                const dy = this.targetY - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                
+                if (dist > 1) {
+                    const speed = Math.min(0.08 * deltaTime, dist * 0.05);
+                    this.vx += (dx / dist) * speed;
+                    this.vy += (dy / dist) * speed;
+                }
+                
+                this.vx *= 0.96;
+                this.vy *= 0.96;
+                
+                this.x += this.vx * deltaTime * 0.1;
+                this.y += this.vy * deltaTime * 0.1;
+                
+                this.pulseOffset += this.pulseSpeed * deltaTime;
+            }
+            
+            draw() {
+                const pulse = 0.8 + 0.2 * Math.sin(this.pulseOffset);
+                const currentSize = this.size * pulse;
+                
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, currentSize, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+        
+        function createParticles() {
+            particles = [];
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                particles.push(new Particle());
+            }
+        }
+        
+        function drawHeartOutline() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const points = createHeartShape(centerX, centerY, 2);
+            
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < points.length; i++) {
+                ctx.lineTo(points[i].x, points[i].y);
+            }
+            ctx.closePath();
+            
+            ctx.strokeStyle = 'rgba(255, 214, 208, 0.1)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+        
+        let lastTime = 0;
+        function animate(currentTime) {
+            const deltaTime = lastTime ? currentTime - lastTime : 16;
+            lastTime = currentTime;
+            
+            ctx.fillStyle = 'rgba(26, 26, 46, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            drawHeartOutline();
+            
+            particles.forEach(p => {
+                p.update(deltaTime);
+                p.draw();
+            });
+            
+            updateStatus();
+            
+            animationId = requestAnimationFrame(animate);
+        }
+        
+        function updateStatus() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const dist = Math.sqrt(
+                Math.pow(mouseX - centerX, 2) + Math.pow(mouseY - centerY, 2)
+            );
+            const maxDist = Math.max(canvas.width, canvas.height) * 0.6;
+            const attraction = 1 - Math.min(dist / maxDist, 1);
+            
+            if (attraction > 0.8) {
+                statusEl.textContent = '💕 爱心聚集中...';
+                statusEl.style.color = 'rgba(255, 138, 138, 0.9)';
+            } else if (attraction > 0.4) {
+                statusEl.textContent = '💕 慢慢靠近...';
+                statusEl.style.color = 'rgba(255, 214, 208, 0.9)';
+            } else {
+                statusEl.textContent = '💕 爱心自由散开';
+                statusEl.style.color = 'rgba(255, 214, 208, 0.6)';
+            }
+        }
+        
+        function burstHearts() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = new Particle();
+                particle.x = centerX;
+                particle.y = centerY;
+                particle.vx = (Math.random() - 0.5) * 8;
+                particle.vy = (Math.random() - 0.5) * 8;
+                particles.push(particle);
+            }
+            
+            statusEl.textContent = '💥 爱心爆发！';
+            statusEl.style.color = 'rgba(255, 100, 100, 1)';
+            
+            setTimeout(() => {
+                updateStatus();
+            }, 1000);
+        }
+        
+        function handleMouseMove(e) {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+            isMouseInCanvas = true;
+        }
+        
+        function handleMouseLeave() {
+            isMouseInCanvas = false;
+            mouseX = -1000;
+            mouseY = -1000;
+        }
+        
+        function handleTouchMove(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            mouseX = touch.clientX - rect.left;
+            mouseY = touch.clientY - rect.top;
+        }
+        
+        function handleClick() {
+            burstHearts();
+        }
+        
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+        
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            createParticles();
+        });
+        
+        canvas.addEventListener('mousemove', handleMouseMove);
+        canvas.addEventListener('mouseleave', handleMouseLeave);
+        canvas.addEventListener('touchmove', handleTouchMove, { passive: false });
+        canvas.addEventListener('click', handleClick);
+        canvas.addEventListener('touchstart', handleClick);
+        
+        resizeCanvas();
+        createParticles();
+        animate(0);
+    </script>
+</body>
+</html>

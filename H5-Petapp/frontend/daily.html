@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>日常互动 - 伴宠</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .daily-page {
+            min-height: 100vh;
+            background: var(--background-color);
+            padding-bottom: 80px;
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            padding: 20px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            border-radius: var(--border-radius-full);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .page-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        /* 宠物展示区 */
+        .pet-display {
+            background: var(--card-bg);
+            margin: 15px;
+            border-radius: var(--border-radius-lg);
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 15px var(--shadow-color);
+        }
+        
+        .pet-main {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary-light), var(--background-color));
+            border-radius: var(--border-radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 100px;
+            position: relative;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .pet-message {
+            background: var(--primary-light);
+            padding: 12px 20px;
+            border-radius: var(--border-radius-md);
+            font-size: 14px;
+            color: var(--text-color);
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .pet-message.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        /* 场景选择 */
+        .scene-tabs {
+            display: flex;
+            gap: 10px;
+            padding: 0 15px;
+            overflow-x: auto;
+            margin-bottom: 15px;
+        }
+        
+        .scene-tab {
+            flex-shrink: 0;
+            padding: 10px 20px;
+            border: 2px solid var(--primary-light);
+            background: var(--card-bg);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+        }
+        
+        .scene-tab.active {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+        }
+        
+        /* 操作按钮 */
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            padding: 15px;
+        }
+        
+        .action-btn {
+            background: var(--card-bg);
+            border: none;
+            border-radius: var(--border-radius-lg);
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px var(--shadow-hover);
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .action-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+        
+        .action-name {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .action-desc {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+        
+        /* 状态卡片 */
+        .status-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 15px;
+        }
+        
+        .status-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-md);
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .status-icon {
+            font-size: 30px;
+        }
+        
+        .status-info {
+            flex: 1;
+        }
+        
+        .status-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+        
+        .status-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+        
+        /* 副宠区域 */
+        .sub-pets {
+            padding: 15px;
+        }
+        
+        .sub-pets-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .sub-pet-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .sub-pet-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-md);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px var(--shadow-color);
+        }
+        
+        .sub-pet-emoji {
+            font-size: 50px;
+            margin-bottom: 8px;
+        }
+        
+        .sub-pet-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="daily-page">
+        <!-- 顶部栏 -->
+        <div class="page-header">
+            <button class="back-btn" onclick="goBack()">←</button>
+            <h1 class="page-title">💕 日常互动</h1>
+        </div>
+        
+        <!-- 宠物展示 -->
+        <div class="pet-display">
+            <div class="pet-main" id="petMain">🐱</div>
+            <div class="pet-message" id="petMessage">
+                点击下方按钮和宠物互动吧~
+            </div>
+        </div>
+        
+        <!-- 场景选择 -->
+        <div class="scene-tabs">
+            <div class="scene-tab active" onclick="changeScene('bedroom')">🛏️ 卧室</div>
+            <div class="scene-tab" onclick="changeScene('bathroom')">🛁 浴室</div>
+            <div class="scene-tab" onclick="changeScene('garden')">🌳 庭院</div>
+        </div>
+        
+        <!-- 操作按钮 -->
+        <div class="action-grid">
+            <button class="action-btn" onclick="doAction('feed')">
+                <div class="action-icon">🍖</div>
+                <div class="action-name">喂食</div>
+                <div class="action-desc">喂它爱吃的</div>
+            </button>
+            <button class="action-btn" onclick="doAction('bath')">
+                <div class="action-icon">🛁</div>
+                <div class="action-name">洗澡</div>
+                <div class="action-desc">洗香香</div>
+            </button>
+            <button class="action-btn" onclick="doAction('clean')">
+                <div class="action-icon">🧹</div>
+                <div class="action-name">清理</div>
+                <div class="action-desc">打扫便便</div>
+            </button>
+            <button class="action-btn" onclick="doAction('play')">
+                <div class="action-icon">🎾</div>
+                <div class="action-name">玩耍</div>
+                <div class="action-desc">一起游戏</div>
+            </button>
+            <button class="action-btn" onclick="doAction('pet')">
+                <div class="action-icon">🤚</div>
+                <div class="action-name">抚摸</div>
+                <div class="action-desc">爱的抚摸</div>
+            </button>
+            <button class="action-btn" onclick="doAction('sleep')">
+                <div class="action-icon">😴</div>
+                <div class="action-name">哄睡</div>
+                <div class="action-desc">进入梦乡</div>
+            </button>
+        </div>
+        
+        <!-- 状态卡片 -->
+        <div class="status-cards">
+            <div class="status-card">
+                <span class="status-icon">💕</span>
+                <div class="status-info">
+                    <div class="status-label">心情值</div>
+                    <div class="status-value" id="moodValue">80</div>
+                </div>
+            </div>
+            <div class="status-card">
+                <span class="status-icon">🤗</span>
+                <div class="status-info">
+                    <div class="status-label">亲密度</div>
+                    <div class="status-value" id="intimacyValue">60</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 副宠区域 -->
+        <div class="sub-pets">
+            <div class="sub-pets-title">🐾 副宠区域</div>
+            <div class="sub-pet-grid">
+                <div class="sub-pet-card" onclick="feedSubPet('cat')">
+                    <div class="sub-pet-emoji">🐱</div>
+                    <div class="sub-pet-name">小猫咪</div>
+                </div>
+                <div class="sub-pet-card" onclick="feedSubPet('turtle')">
+                    <div class="sub-pet-emoji">🐢</div>
+                    <div class="sub-pet-name">小乌龟</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script>
+        let currentScene = 'bedroom';
+        
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!Utils.checkAuth()) return;
+            
+            await loadPetInfo();
+            await loadPetStatus();
+        });
+        
+        // 加载宠物信息
+        async function loadPetInfo() {
+            try {
+                const result = await PetAPI.getInfo();
+                const pet = result.data;
+                
+                const typeEmojis = {
+                    'cat': '🐱',
+                    'dog': '🐶',
+                    'rabbit': '🐰',
+                    'turtle': '🐢'
+                };
+                
+                document.getElementById('petMain').textContent = typeEmojis[pet.pet_type] || '🐱';
+                
+            } catch (error) {
+                console.error('加载宠物信息失败:', error);
+            }
+        }
+        
+        // 加载宠物状态
+        async function loadPetStatus() {
+            try {
+                const result = await PetAPI.getStatus();
+                const status = result.data;
+                
+                document.getElementById('moodValue').textContent = status.mood;
+                document.getElementById('intimacyValue').textContent = status.intimacy;
+                
+            } catch (error) {
+                console.error('加载状态失败:', error);
+            }
+        }
+        
+        // 执行互动动作
+        async function doAction(action) {
+            try {
+                let result;
+                let message;
+                
+                switch (action) {
+                    case 'feed':
+                        result = await PetAPI.feed();
+                        message = result.data.message;
+                        break;
+                    case 'bath':
+                        result = await PetAPI.bath();
+                        message = result.data.message;
+                        break;
+                    case 'clean':
+                        result = await PetAPI.clean();
+                        message = result.data.message;
+                        break;
+                    case 'play':
+                        result = await PetAPI.play();
+                        message = result.data.message;
+                        break;
+                    case 'pet':
+                        result = await PetAPI.petting();
+                        message = result.data.message;
+                        break;
+                    case 'sleep':
+                        message = '宠物进入了甜甜的梦乡~';
+                        break;
+                }
+                
+                showMessage(message);
+                await loadPetStatus();
+                
+            } catch (error) {
+                showMessage(error.message || '操作失败');
+            }
+        }
+        
+        // 喂养副宠
+        async function feedSubPet(type) {
+            showMessage(`小${type === 'cat' ? '猫咪' : '乌龟'}吃得很开心！`);
+        }
+        
+        // 切换场景
+        function changeScene(scene) {
+            currentScene = scene;
+            
+            document.querySelectorAll('.scene-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            const sceneBg = {
+                'bedroom': '🛏️',
+                'bathroom': '🛁',
+                'garden': '🌳'
+            };
+            
+            showMessage(`来到${scene === 'bedroom' ? '卧室' : scene === 'bathroom' ? '浴室' : '庭院'}啦~`);
+        }
+        
+        // 显示消息
+        function showMessage(msg) {
+            const messageBox = document.getElementById('petMessage');
+            messageBox.textContent = msg;
+            messageBox.classList.add('show');
+            
+            setTimeout(() => {
+                messageBox.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 返回
+        function goBack() {
+            window.location.href = 'main.html';
+        }
+    </script>
+    
+    <!-- 底部Tab栏 -->
+    <div class="tab-bar">
+        <button class="tab-item" onclick="navigateTo('main.html')">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">首页</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('levels.html')">
+            <span class="tab-icon">🎮</span>
+            <span class="tab-label">关卡</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('chat.html')">
+            <span class="tab-icon">�</span>
+            <span class="tab-label">聊天</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('profile.html')">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">我的</span>
+        </button>
+    </div>
+    
+    <script>
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+    </script>
+</body>
+</html>

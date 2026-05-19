@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>伴宠小程序 - 项目概览</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #FFD6D0, #FFF5F3);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .logo {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 48px;
+            color: #5A5A5A;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 24px;
+            color: #8A8A8A;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        
+        h2 {
+            font-size: 28px;
+            color: #5A5A5A;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .feature-card {
+            background: #FDF8F6;
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 214, 208, 0.4);
+        }
+        
+        .feature-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .feature-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #5A5A5A;
+            margin-bottom: 10px;
+        }
+        
+        .feature-desc {
+            font-size: 14px;
+            color: #8A8A8A;
+            line-height: 1.6;
+        }
+        
+        .page-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .page-item {
+            background: #FDF8F6;
+            border-radius: 12px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+        
+        .page-item:hover {
+            background: #FFD6D0;
+        }
+        
+        .page-icon {
+            font-size: 24px;
+        }
+        
+        .page-name {
+            font-weight: 600;
+            color: #5A5A5A;
+        }
+        
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .tech-badge {
+            background: linear-gradient(135deg, #FFD6D0, #E8B4AC);
+            color: #5A5A5A;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .quick-start {
+            background: linear-gradient(135deg, #FFD6D0, #E8B4AC);
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        .quick-start h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #5A5A5A;
+        }
+        
+        .code-block {
+            background: #2C2C2C;
+            color: #F8F8F2;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+        
+        .code-block .comment {
+            color: #6272A4;
+        }
+        
+        .code-block .command {
+            color: #50FA7B;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            background: #7CB98B;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px;
+            color: #8A8A8A;
+            font-size: 14px;
+        }
+        
+        .emoji-row {
+            font-size: 40px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="logo">🐾</div>
+            <h1>伴宠小程序</h1>
+            <p class="subtitle">治愈系陪伴宠养成系统</p>
+            <div class="emoji-row">🐱 🐶 🐰 🐢</div>
+        </div>
+        
+        <!-- 技术栈 -->
+        <div class="section">
+            <h2>🛠️ 技术栈</h2>
+            <div class="tech-stack">
+                <span class="tech-badge">HTML5</span>
+                <span class="tech-badge">CSS3</span>
+                <span class="tech-badge">JavaScript</span>
+                <span class="tech-badge">Python 3.8</span>
+                <span class="tech-badge">Flask</span>
+                <span class="tech-badge">JWT Auth</span>
+                <span class="tech-badge">MySQL 8.0</span>
+                <span class="tech-badge">RESTful API</span>
+            </div>
+        </div>
+        
+        <!-- 功能特性 -->
+        <div class="section">
+            <h2>✨ 功能特性</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <div class="feature-title">捏宠创建</div>
+                    <div class="feature-desc">完全自定义宠物外观、五官、配饰，打造独一无二的萌宠</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏠</div>
+                    <div class="feature-title">小屋装扮</div>
+                    <div class="feature-desc">4套风格小屋、丰富家具商城、拖拽布局，打造温馨小窝</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💕</div>
+                    <div class="feature-title">双人共养</div>
+                    <div class="feature-desc">伴侣绑定、默契问答、双人任务、云端数据互通</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📖</div>
+                    <div class="feature-title">心情日记</div>
+                    <div class="feature-desc">记录生活、互相评论、实时距离显示、位置标记</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌳</div>
+                    <div class="feature-title">户外散步</div>
+                    <div class="feature-desc">多场景探索、随机事件、贝壳奖励、心情提升</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💝</div>
+                    <div class="feature-title">纪念日助手</div>
+                    <div class="feature-desc">恋爱天数计算、节日倒计时、经期记录、提醒功能</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 页面列表 -->
+        <div class="section">
+            <h2>📄 页面列表 <span class="status-badge">共11个页面</span></h2>
+            <div class="page-list">
+                <div class="page-item">
+                    <span class="page-icon">🏠</span>
+                    <span class="page-name">index.html - 首页</span>
+                </div>
+                <div class="page-item">
+                    <span class="page-icon">🔐</span>
+                    <span class="page-name">login.html - 登录</span>
+                </div>
+                <div class="page-item">
+                    <span class="page-icon">🎨</span>
+                    <span class="page-name">create-pet.html - 创建宠物</span>
+                </div>
+                <div class="page-item">
+                    <span class="page-icon">🎮</span>
+                    <span class="page-name">main.html - 主界面</span>
+                </div>
+                <div class="page-item">
+                    <span class="page-icon">🏠</span>
+                    <span class="page-name">house.html - 小屋装扮</span>
+                </div>
+                <div class="page-item">
+                    <span class="page-icon">💕</span>
+                    <span class="page-name">daily.html - 日常互动</span>
+                </div>
+                <div class="page-item">
+                    <span class="page-icon">👫</span>
+                    <span class="page-name">partner.html - 双人共养</span>
+                </div>
+                <div class="page-item">
+                    <span class="page-icon">🎮</span>
+                    <span class="page-name">games.html - 治愈游戏</span>
+                </div>
+                <div class="page-item">
+                    <span class="page-icon">📖</span>
+                    <span class="page-name">diary.html - 心情日记</span>
+                </div>
+                <div class="page-item">
+                    <span class="page-icon">🌳</span>
+                    <span class="page-name">walk.html - 户外散步</span>
+                </div>
+                <div class="page-item">
+                    <span class="page-icon">💝</span>
+                    <span class="page-name">anniversary.html - 纪念日</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 快速启动 -->
+        <div class="quick-start">
+            <h3>🚀 快速启动</h3>
+            <div class="code-block">
+                <span class="comment"># 1. 安装Python依赖</span><br>
+                <span class="command">pip install -r requirements.txt</span><br><br>
+                <span class="comment"># 2. 配置MySQL数据库</span><br>
+                <span class="comment"># 编辑 backend/config.py 中的数据库配置</span><br><br>
+                <span class="comment"># 3. 导入数据库</span><br>
+                <span class="command">mysql -u root -p pet_companion < database/init.sql</span><br><br>
+                <span class="comment"># 4. 启动后端</span><br>
+                <span class="command">cd backend && python app.py</span><br><br>
+                <span class="comment"># 5. 打开前端</span><br>
+                <span class="command">直接浏览器打开 frontend/index.html</span>
+            </div>
+        </div>
+        
+        <!-- 数据库表 -->
+        <div class="section">
+            <h2>🗄️ 数据库表 (共16张)</h2>
+            <p style="color: #8A8A8A; margin-top: 10px;">
+                用户表、宠物表、双人绑定、资产、签到、小屋装扮、家具商店、行为记录、<br>
+                问答、任务、日记、评论、散步记录、纪念日、经期记录、奖励表
+            </p>
+        </div>
+        
+        <!-- 完成状态 -->
+        <div class="section" style="text-align: center;">
+            <h2>✅ 项目完成度</h2>
+            <div style="margin-top: 20px;">
+                <div style="font-size: 60px;">🎉</div>
+                <div style="font-size: 24px; font-weight: 700; color: #5A5A5A; margin-top: 15px;">
+                    100% 完成
+                </div>
+                <div style="color: #8A8A8A; margin-top: 10px;">
+                    所有功能已开发完成，可直接运行
+                </div>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>伴宠小程序 - 让每一只宠物都被温柔以待 💕</p>
+            <p style="margin-top: 10px;">技术栈：Python 3.8 + Flask + MySQL 8.0 + HTML5 + CSS3 + JavaScript</p>
+        </div>
+    </div>
+</body>
+</html>

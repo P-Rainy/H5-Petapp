@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>纪念日 - 伴宠</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .anniversary-page {
+            min-height: 100vh;
+            background: var(--background-color);
+            padding-bottom: 80px;
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            padding: 20px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            border-radius: var(--border-radius-full);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .page-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        /* 恋爱天数卡片 */
+        .love-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            margin: 15px;
+            border-radius: var(--border-radius-lg);
+            padding: 30px;
+            text-align: center;
+            color: var(--text-color);
+            box-shadow: 0 4px 15px rgba(255, 214, 208, 0.4);
+        }
+        
+        .love-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+        
+        .love-days {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .love-label {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+        
+        .love-start {
+            font-size: 14px;
+            margin-top: 10px;
+            opacity: 0.7;
+        }
+        
+        /* 倒计时卡片 */
+        .countdown-section {
+            padding: 0 15px 15px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .countdown-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-md);
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 8px var(--shadow-color);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .countdown-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+        }
+        
+        .countdown-icon {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+        
+        .countdown-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .countdown-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+        }
+        
+        .countdown-label {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+        
+        /* 纪念日列表 */
+        .anniversary-list {
+            padding: 0 15px;
+        }
+        
+        .anniversary-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px var(--shadow-color);
+        }
+        
+        .anniversary-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .anniversary-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-light);
+            border-radius: var(--border-radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+        }
+        
+        .anniversary-info {
+            flex: 1;
+        }
+        
+        .anniversary-name {
+            font-weight: 700;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        
+        .anniversary-date {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+        
+        .anniversary-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .delete-btn {
+            padding: 6px 12px;
+            background: var(--error-color);
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-size: 12px;
+            color: white;
+            cursor: pointer;
+        }
+        
+        /* 添加按钮 */
+        .add-section {
+            padding: 15px;
+        }
+        
+        .add-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--card-bg);
+            border: 2px dashed var(--primary-color);
+            border-radius: var(--border-radius-lg);
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all var(--transition-fast);
+        }
+        
+        .add-btn:hover {
+            background: var(--primary-light);
+        }
+        
+        /* 经期记录 */
+        .period-section {
+            padding: 0 15px 15px;
+        }
+        
+        .period-card {
+            background: linear-gradient(135deg, var(--secondary-color), #9AC8E3);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            color: var(--text-color);
+        }
+        
+        .period-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .period-icon {
+            font-size: 30px;
+        }
+        
+        .period-title {
+            font-size: 16px;
+            font-weight: 700;
+        }
+        
+        .period-info {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        
+        .period-item {
+            flex: 1;
+        }
+        
+        .period-number {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .period-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        /* 添加弹窗 */
+        .add-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: flex-end;
+            z-index: 1000;
+        }
+        
+        .add-modal.active {
+            display: flex;
+        }
+        
+        .add-content {
+            background: var(--card-bg);
+            width: 100%;
+            border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+            padding: 20px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .add-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .add-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        
+        .close-btn {
+            background: var(--primary-light);
+            border: none;
+            border-radius: var(--border-radius-full);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--primary-light);
+            border-radius: var(--border-radius-md);
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .form-input:focus {
+            border-color: var(--primary-color);
+        }
+        
+        .type-selector {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .type-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--primary-light);
+            background: var(--card-bg);
+            border-radius: var(--border-radius-md);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .type-btn.selected {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-color);
+            border: none;
+            border-radius: var(--border-radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="anniversary-page">
+        <!-- 顶部栏 -->
+        <div class="page-header">
+            <button class="back-btn" onclick="goBack()">←</button>
+            <h1 class="page-title">💝 纪念日</h1>
+        </div>
+        
+        <!-- 恋爱天数 -->
+        <div class="love-card">
+            <div class="love-icon">💕</div>
+            <div class="love-days" id="loveDays">--</div>
+            <div class="love-label">在一起的每一天</div>
+            <div class="love-start" id="loveStart">设置恋爱纪念日</div>
+        </div>
+        
+        <!-- 重要倒计时 -->
+        <div class="countdown-section">
+            <div class="section-title">🎯 重要倒计时</div>
+            <div class="countdown-grid" id="countdownGrid">
+                <!-- 倒计时卡片 -->
+            </div>
+        </div>
+        
+        <!-- 经期记录 -->
+        <div class="period-section">
+            <div class="section-title">🌸 经期记录</div>
+            <div class="period-card" onclick="openPeriodModal()">
+                <div class="period-header">
+                    <span class="period-icon">🌸</span>
+                    <span class="period-title">经期助手</span>
+                </div>
+                <div class="period-info">
+                    <div class="period-item">
+                        <div class="period-number" id="nextPeriod">--</div>
+                        <div class="period-label">下次经期</div>
+                    </div>
+                    <div class="period-item">
+                        <div class="period-number" id="periodDays">--</div>
+                        <div class="period-label">剩余天数</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 纪念日列表 -->
+        <div class="anniversary-list">
+            <div class="section-title">📅 纪念日列表</div>
+            <div id="anniversaryList">
+                <!-- 纪念日列表 -->
+            </div>
+        </div>
+        
+        <!-- 添加按钮 -->
+        <div class="add-section">
+            <button class="add-btn" onclick="openAddModal()">
+                ➕ 添加纪念日
+            </button>
+        </div>
+    </div>
+    
+    <!-- 添加纪念日弹窗 -->
+    <div class="add-modal" id="addModal">
+        <div class="add-content">
+            <div class="add-header">
+                <h2 class="add-title">添加纪念日</h2>
+                <button class="close-btn" onclick="closeAddModal()">×</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">名称</label>
+                <input type="text" class="form-input" id="anniversaryName" placeholder="如：我们的纪念日">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">日期</label>
+                <input type="date" class="form-input" id="anniversaryDate">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">类型</label>
+                <div class="type-selector">
+                    <button class="type-btn" data-type="custom" onclick="selectType(this)">📌 自定义</button>
+                    <button class="type-btn" data-type="love" onclick="selectType(this)">💕 恋爱纪念日</button>
+                    <button class="type-btn" data-type="birthday" onclick="selectType(this)">🎂 生日</button>
+                </div>
+            </div>
+            
+            <button class="submit-btn" onclick="submitAnniversary()">保存</button>
+        </div>
+    </div>
+    
+    <!-- 经期记录弹窗 -->
+    <div class="add-modal" id="periodModal">
+        <div class="add-content">
+            <div class="add-header">
+                <h2 class="add-title">记录经期</h2>
+                <button class="close-btn" onclick="closePeriodModal()">×</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">经期开始日期</label>
+                <input type="date" class="form-input" id="periodStart">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">经期结束日期（选填）</label>
+                <input type="date" class="form-input" id="periodEnd">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">周期长度（天）</label>
+                <input type="number" class="form-input" id="cycleLength" value="28" min="20" max="40">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">经期长度（天）</label>
+                <input type="number" class="form-input" id="periodLength" value="5" min="3" max="10">
+            </div>
+            
+            <button class="submit-btn" onclick="submitPeriod()">保存</button>
+        </div>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script>
+        let selectedType = 'custom';
+        
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!Utils.checkAuth()) return;
+            
+            await loadAnniversaries();
+            await loadCountdowns();
+            await loadPeriodPrediction();
+        });
+        
+        // 加载纪念日列表
+        async function loadAnniversaries() {
+            try {
+                const result = await AnniversaryAPI.getList();
+                const anniversaries = result.data || [];
+                
+                const loveAnn = anniversaries.find(a => a.is_love_start);
+                if (loveAnn) {
+                    const days = Utils.formatLoveDays(loveAnn.date);
+                    document.getElementById('loveDays').textContent = days;
+                    document.getElementById('loveStart').textContent = `从 ${loveAnn.date} 开始`;
+                }
+                
+                const list = document.getElementById('anniversaryList');
+                list.innerHTML = anniversaries.map(a => `
+                    <div class="anniversary-card">
+                        <div class="anniversary-header">
+                            <div class="anniversary-icon">${getTypeIcon(a.type)}</div>
+                            <div class="anniversary-info">
+                                <div class="anniversary-name">${a.title}</div>
+                                <div class="anniversary-date">${a.date}</div>
+                            </div>
+                            <div class="anniversary-actions">
+                                <button class="delete-btn" onclick="deleteAnniversary(${a.id})">删除</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('加载纪念日失败:', error);
+            }
+        }
+        
+        // 加载倒计时
+        async function loadCountdowns() {
+            try {
+                const result = await fetch('http://localhost:5000/api/countdown/list', {
+                    headers: {
+                        'Authorization': `Bearer ${TokenManager.get()}`
+                    }
+                }).then(r => r.json());
+                
+                const countdowns = result.data || [];
+                
+                const grid = document.getElementById('countdownGrid');
+                grid.innerHTML = countdowns.slice(0, 4).map(c => `
+                    <div class="countdown-card">
+                        <div class="countdown-icon">${getTypeIcon(c.type)}</div>
+                        <div class="countdown-name">${c.title}</div>
+                        <div class="countdown-number">${c.days_until}</div>
+                        <div class="countdown-label">天后</div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('加载倒计时失败:', error);
+            }
+        }
+        
+        // 加载经期预测
+        async function loadPeriodPrediction() {
+            try {
+                const result = await PeriodAPI.predict();
+                
+                if (result.data.next_period_date) {
+                    document.getElementById('nextPeriod').textContent = result.data.next_period_date.split('T')[0];
+                    document.getElementById('periodDays').textContent = result.data.days_until;
+                }
+                
+            } catch (error) {
+                console.error('加载经期预测失败:', error);
+            }
+        }
+        
+        // 获取类型图标
+        function getTypeIcon(type) {
+            const icons = {
+                'love': '💕',
+                'birthday': '🎂',
+                'custom': '📌',
+                'period': '🌸'
+            };
+            return icons[type] || '📌';
+        }
+        
+        // 打开添加弹窗
+        function openAddModal() {
+            document.getElementById('addModal').classList.add('active');
+        }
+        
+        // 关闭添加弹窗
+        function closeAddModal() {
+            document.getElementById('addModal').classList.remove('active');
+        }
+        
+        // 选择类型
+        function selectType(element) {
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            selectedType = element.dataset.type;
+        }
+        
+        // 提交纪念日
+        async function submitAnniversary() {
+            const name = document.getElementById('anniversaryName').value.trim();
+            const date = document.getElementById('anniversaryDate').value;
+            
+            if (!name || !date) {
+                Utils.showToast('请填写完整信息');
+                return;
+            }
+            
+            try {
+                await AnniversaryAPI.add({
+                    title: name,
+                    date: date,
+                    type: selectedType,
+                    is_love_start: selectedType === 'love' ? 1 : 0
+                });
+                
+                Utils.showToast('添加成功！');
+                closeAddModal();
+                await loadAnniversaries();
+                await loadCountdowns();
+                
+                document.getElementById('anniversaryName').value = '';
+                document.getElementById('anniversaryDate').value = '';
+                
+            } catch (error) {
+                Utils.showToast(error.message || '添加失败');
+            }
+        }
+        
+        // 删除纪念日
+        async function deleteAnniversary(id) {
+            if (!confirm('确定要删除这个纪念日吗？')) return;
+            
+            try {
+                await AnniversaryAPI.delete(id);
+                Utils.showToast('删除成功');
+                await loadAnniversaries();
+                await loadCountdowns();
+            } catch (error) {
+                Utils.showToast(error.message || '删除失败');
+            }
+        }
+        
+        // 打开经期弹窗
+        function openPeriodModal() {
+            document.getElementById('periodModal').classList.add('active');
+        }
+        
+        // 关闭经期弹窗
+        function closePeriodModal() {
+            document.getElementById('periodModal').classList.remove('active');
+        }
+        
+        // 提交经期记录
+        async function submitPeriod() {
+            const start = document.getElementById('periodStart').value;
+            const end = document.getElementById('periodEnd').value;
+            const cycleLength = document.getElementById('cycleLength').value;
+            const periodLength = document.getElementById('periodLength').value;
+            
+            if (!start) {
+                Utils.showToast('请选择开始日期');
+                return;
+            }
+            
+            try {
+                await PeriodAPI.add({
+                    start_date: start,
+                    end_date: end || null,
+                    cycle_length: parseInt(cycleLength),
+                    period_length: parseInt(periodLength)
+                });
+                
+                Utils.showToast('记录成功！');
+                closePeriodModal();
+                await loadPeriodPrediction();
+                
+            } catch (error) {
+                Utils.showToast(error.message || '记录失败');
+            }
+        }
+        
+        // 返回
+        function goBack() {
+            window.location.href = 'main.html';
+        }
+    </script>
+    
+    <!-- 底部Tab栏 -->
+    <div class="tab-bar">
+        <button class="tab-item" onclick="navigateTo('main.html')">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">首页</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('levels.html')">
+            <span class="tab-icon">🎮</span>
+            <span class="tab-label">关卡</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('chat.html')">
+            <span class="tab-icon">�</span>
+            <span class="tab-label">聊天</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('profile.html')">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">我的</span>
+        </button>
+    </div>
+    
+    <script>
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+    </script>
+</body>
+</html>

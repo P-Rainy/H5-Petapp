@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>心情日记 - 伴宠</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .diary-page {
+            min-height: 100vh;
+            background: var(--background-color);
+            padding-bottom: 80px;
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            padding: 20px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            border-radius: var(--border-radius-full);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .page-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        /* 伴侣距离 */
+        .distance-card {
+            background: var(--card-bg);
+            margin: 15px;
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px var(--shadow-color);
+        }
+        
+        .distance-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .distance-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+        
+        .distance-label {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+        
+        /* 发布日记 */
+        .publish-section {
+            padding: 0 15px 15px;
+        }
+        
+        .publish-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--accent-color), #A8D5BA);
+            border: none;
+            border-radius: var(--border-radius-lg);
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        /* 日记列表 */
+        .diary-section {
+            padding: 0 15px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .diary-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .diary-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+        
+        .diary-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .diary-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-light);
+            border-radius: var(--border-radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .diary-author {
+            flex: 1;
+        }
+        
+        .author-name {
+            font-weight: 700;
+            font-size: 14px;
+        }
+        
+        .diary-time {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+        
+        .diary-tag {
+            padding: 4px 10px;
+            background: var(--primary-light);
+            border-radius: 20px;
+            font-size: 11px;
+            color: var(--primary-dark);
+        }
+        
+        .diary-content {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        
+        .diary-location {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .diary-actions {
+            display: flex;
+            gap: 15px;
+            border-top: 1px solid var(--primary-light);
+            padding-top: 12px;
+        }
+        
+        .action-item {
+            flex: 1;
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-light);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: var(--border-radius-sm);
+            transition: all 0.2s;
+        }
+        
+        .action-item:hover {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+        
+        /* 发布弹窗 */
+        .publish-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: flex-end;
+            z-index: 1000;
+        }
+        
+        .publish-modal.active {
+            display: flex;
+        }
+        
+        .publish-content {
+            background: var(--card-bg);
+            width: 100%;
+            border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+            padding: 20px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+        
+        .publish-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .publish-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        
+        .close-btn {
+            background: var(--primary-light);
+            border: none;
+            border-radius: var(--border-radius-full);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        .publish-form textarea {
+            width: 100%;
+            min-height: 120px;
+            border: 2px solid var(--primary-light);
+            border-radius: var(--border-radius-md);
+            padding: 12px;
+            font-size: 14px;
+            font-family: var(--font-family);
+            resize: none;
+            outline: none;
+        }
+        
+        .publish-form textarea:focus {
+            border-color: var(--primary-color);
+        }
+        
+        .mood-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        
+        .mood-tag {
+            padding: 8px 15px;
+            border: 2px solid var(--primary-light);
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .mood-tag.selected {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+        }
+        
+        .location-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-light);
+            border: none;
+            border-radius: var(--border-radius-md);
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-color);
+            border: none;
+            border-radius: var(--border-radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        /* 评论弹窗 */
+        .comment-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: flex-end;
+            z-index: 1000;
+        }
+        
+        .comment-modal.active {
+            display: flex;
+        }
+        
+        .comment-content {
+            background: var(--card-bg);
+            width: 100%;
+            border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+            padding: 20px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .comment-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        
+        .comment-item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--primary-light);
+        }
+        
+        .comment-author {
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+        
+        .comment-text {
+            font-size: 14px;
+        }
+        
+        .comment-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .comment-input input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--primary-light);
+            border-radius: var(--border-radius-md);
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .comment-input button {
+            padding: 12px 20px;
+            background: var(--primary-color);
+            border: none;
+            border-radius: var(--border-radius-md);
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="diary-page">
+        <!-- 顶部栏 -->
+        <div class="page-header">
+            <button class="back-btn" onclick="goBack()">←</button>
+            <h1 class="page-title">📖 心情日记</h1>
+        </div>
+        
+        <!-- 伴侣距离 -->
+        <div class="distance-card">
+            <div class="distance-icon">💕</div>
+            <div class="distance-value" id="distanceValue">--</div>
+            <div class="distance-label">与TA的距离</div>
+        </div>
+        
+        <!-- 发布按钮 -->
+        <div class="publish-section">
+            <button class="publish-btn" onclick="openPublish()">
+                ✨ 发布今日心情
+            </button>
+        </div>
+        
+        <!-- 日记列表 -->
+        <div class="diary-section">
+            <h2 class="section-title">📝 日记时间线</h2>
+            <div class="diary-list" id="diaryList">
+                <!-- 日记列表 -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- 发布弹窗 -->
+    <div class="publish-modal" id="publishModal">
+        <div class="publish-content">
+            <div class="publish-header">
+                <h2 class="publish-title">记录心情</h2>
+                <button class="close-btn" onclick="closePublish()">×</button>
+            </div>
+            
+            <div class="publish-form">
+                <textarea id="diaryContent" placeholder="今天发生了什么开心的事？"></textarea>
+                
+                <div class="mood-tags">
+                    <div class="mood-tag" onclick="selectMood(this, '超开心')">😊 超开心</div>
+                    <div class="mood-tag" onclick="selectMood(this, '心情不错')">😄 心情不错</div>
+                    <div class="mood-tag" onclick="selectMood(this, '有点累')">😔 有点累</div>
+                    <div class="mood-tag" onclick="selectMood(this, '很幸福')">🥰 很幸福</div>
+                    <div class="mood-tag" onclick="selectMood(this, '想TA了')">💭 想TA了</div>
+                </div>
+                
+                <button class="location-btn" onclick="getLocation()">
+                    📍 添加位置
+                </button>
+                
+                <button class="submit-btn" onclick="submitDiary()">
+                    发布日记
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 评论弹窗 -->
+    <div class="comment-modal" id="commentModal">
+        <div class="comment-content">
+            <div class="publish-header">
+                <h2 class="publish-title">评论</h2>
+                <button class="close-btn" onclick="closeComment()">×</button>
+            </div>
+            
+            <div class="comment-list" id="commentList">
+                <!-- 评论列表 -->
+            </div>
+            
+            <div class="comment-input">
+                <input type="text" id="commentInput" placeholder="写下你的评论...">
+                <button onclick="submitComment()">发送</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script>
+        let selectedMood = '';
+        let currentDiaryId = null;
+        
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!Utils.checkAuth()) return;
+            
+            await loadDiaries();
+            await calculateDistance();
+        });
+        
+        // 加载日记列表
+        async function loadDiaries() {
+            try {
+                const result = await DiaryAPI.getList();
+                const diaries = result.data || [];
+                
+                const list = document.getElementById('diaryList');
+                list.innerHTML = diaries.map(d => `
+                    <div class="diary-card">
+                        <div class="diary-header">
+                            <div class="diary-avatar">👤</div>
+                            <div class="diary-author">
+                                <div class="author-name">${d.nickname || d.username}</div>
+                                <div class="diary-time">${formatTime(d.created_at)}</div>
+                            </div>
+                            ${d.mood_tag ? `<span class="diary-tag">${d.mood_tag}</span>` : ''}
+                        </div>
+                        <div class="diary-content">${d.content}</div>
+                        ${d.location_name ? `<div class="diary-location">📍 ${d.location_name}</div>` : ''}
+                        <div class="diary-actions">
+                            <div class="action-item" onclick="openComment(${d.id})">
+                                💬 评论 ${d.comment_count || 0}
+                            </div>
+                            <div class="action-item">❤️ 点赞</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('加载日记失败:', error);
+            }
+        }
+        
+        // 格式化时间
+        function formatTime(timeStr) {
+            const time = new Date(timeStr);
+            const now = new Date();
+            const diff = (now - time) / 1000;
+            
+            if (diff < 60) return '刚刚';
+            if (diff < 3600) return Math.floor(diff / 60) + '分钟前';
+            if (diff < 86400) return Math.floor(diff / 3600) + '小时前';
+            return time.toLocaleDateString('zh-CN');
+        }
+        
+        // 计算距离
+        async function calculateDistance() {
+            if (!navigator.geolocation) {
+                document.getElementById('distanceValue').textContent = '未开启定位';
+                return;
+            }
+            
+            navigator.geolocation.getCurrentPosition(async (position) => {
+                try {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    // 模拟计算（实际需要伴侣的位置）
+                    document.getElementById('distanceValue').textContent = Math.floor(Math.random() * 100) + ' km';
+                } catch (error) {
+                    document.getElementById('distanceValue').textContent = '--';
+                }
+            }, () => {
+                document.getElementById('distanceValue').textContent = '未开启定位';
+            });
+        }
+        
+        // 打开发布弹窗
+        function openPublish() {
+            document.getElementById('publishModal').classList.add('active');
+        }
+        
+        // 关闭发布弹窗
+        function closePublish() {
+            document.getElementById('publishModal').classList.remove('active');
+        }
+        
+        // 选择心情标签
+        function selectMood(element, mood) {
+            document.querySelectorAll('.mood-tag').forEach(tag => {
+                tag.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            selectedMood = mood;
+        }
+        
+        // 获取位置
+        function getLocation() {
+            if (!navigator.geolocation) {
+                Utils.showToast('浏览器不支持定位');
+                return;
+            }
+            
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    Utils.showToast('位置已获取');
+                },
+                () => {
+                    Utils.showToast('获取位置失败');
+                }
+            );
+        }
+        
+        // 提交日记
+        async function submitDiary() {
+            const content = document.getElementById('diaryContent').value.trim();
+            
+            if (!content) {
+                Utils.showToast('请输入日记内容');
+                return;
+            }
+            
+            try {
+                await DiaryAPI.add(content, selectedMood);
+                Utils.showToast('发布成功！');
+                closePublish();
+                await loadDiaries();
+                
+                document.getElementById('diaryContent').value = '';
+                selectedMood = '';
+                document.querySelectorAll('.mood-tag').forEach(tag => tag.classList.remove('selected'));
+                
+            } catch (error) {
+                Utils.showToast(error.message || '发布失败');
+            }
+        }
+        
+        // 打开评论
+        async function openComment(diaryId) {
+            currentDiaryId = diaryId;
+            document.getElementById('commentModal').classList.add('active');
+            
+            await loadComments(diaryId);
+        }
+        
+        // 加载评论
+        async function loadComments(diaryId) {
+            try {
+                const result = await DiaryAPI.getComments(diaryId);
+                const comments = result.data || [];
+                
+                const list = document.getElementById('commentList');
+                list.innerHTML = comments.map(c => `
+                    <div class="comment-item">
+                        <div class="comment-author">${c.nickname || c.username}</div>
+                        <div class="comment-text">${c.content}</div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('加载评论失败:', error);
+            }
+        }
+        
+        // 关闭评论弹窗
+        function closeComment() {
+            document.getElementById('commentModal').classList.remove('active');
+        }
+        
+        // 提交评论
+        async function submitComment() {
+            const content = document.getElementById('commentInput').value.trim();
+            
+            if (!content) {
+                Utils.showToast('请输入评论');
+                return;
+            }
+            
+            try {
+                await DiaryAPI.addComment(currentDiaryId, content);
+                Utils.showToast('评论成功');
+                document.getElementById('commentInput').value = '';
+                await loadComments(currentDiaryId);
+                
+            } catch (error) {
+                Utils.showToast(error.message || '评论失败');
+            }
+        }
+        
+        // 返回
+        function goBack() {
+            window.location.href = 'main.html';
+        }
+    </script>
+    
+    <!-- 底部Tab栏 -->
+    <div class="tab-bar">
+        <button class="tab-item" onclick="navigateTo('main.html')">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">首页</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('levels.html')">
+            <span class="tab-icon">🎮</span>
+            <span class="tab-label">关卡</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('chat.html')">
+            <span class="tab-icon">�</span>
+            <span class="tab-label">聊天</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('profile.html')">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">我的</span>
+        </button>
+    </div>
+    
+    <script>
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+    </script>
+</body>
+</html>

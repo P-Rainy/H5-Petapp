@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>伴宠小程序 - 扫码进入</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #FFD6D0 0%, #d4efdf 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(255, 214, 208, 0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        h1 {
+            font-size: 24px;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .qrcode-wrapper {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            border: 2px solid #ffe9e6;
+            margin-bottom: 20px;
+        }
+        
+        #qrcode {
+            width: 250px;
+            height: 250px;
+            margin: 0 auto;
+            display: block;
+        }
+        
+        .desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .address {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #333;
+            word-break: break-all;
+            margin-bottom: 20px;
+        }
+        
+        .tips {
+            font-size: 12px;
+            color: #999;
+            line-height: 1.6;
+        }
+        
+        .tips span {
+            color: #ff6b6b;
+        }
+        
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐾 伴宠小程序</h1>
+        <div class="qrcode-wrapper">
+            <canvas id="qrcode"></canvas>
+        </div>
+        <p class="desc">扫描二维码进入小游戏</p>
+        <div class="address">http://192.168.172.168:5000/index.html</div>
+        <div class="tips">
+            <p>💡 <span>提示：</span>手机和电脑需连接同一WiFi</p>
+            <p>📱 打开微信扫一扫或相机扫描</p>
+        </div>
+    </div>
+    <div class="footer">伴宠 · 治愈系陪伴宠养成</div>
+
+    <script>
+        // QR Code Generator - 原生JavaScript实现
+        function QRCode() {
+            this.typeNumber = 0;
+            this.errorCorrectLevel = 1;
+            this.qrcode = null;
+        }
+
+        QRCode.prototype.make = function(text) {
+            this.typeNumber = this.getMinimumTypeNumber(text.length);
+            this.qrcode = this.createData(text, this.errorCorrectLevel);
+        };
+
+        QRCode.prototype.getMinimumTypeNumber = function(length) {
+            var n = 1;
+            var maxLength = [
+                [17, 14, 11, 7], [32, 26, 20, 14], [53, 42, 32, 24],
+                [78, 62, 46, 34], [106, 84, 60, 44], [134, 106, 74, 58],
+                [154, 122, 86, 64], [192, 152, 108, 84], [230, 180, 130, 98],
+                [271, 213, 151, 119], [321, 251, 177, 137], [367, 287, 203, 155],
+                [425, 331, 241, 177], [458, 362, 258, 194], [520, 412, 292, 220],
+                [586, 450, 322, 250], [644, 504, 364, 280], [718, 560, 394, 310],
+                [792, 624, 442, 338], [858, 666, 482, 382], [929, 711, 509, 403],
+                [1003, 779, 565, 439], [1091, 857, 611, 461], [1171, 911, 661, 511],
+                [1273, 997, 715, 535], [1367, 1059, 751, 593], [1465, 1125, 805, 625],
+                [1528, 1190, 868, 658], [1628, 1264, 908, 698], [1732, 1348, 982, 742],
+                [1840, 1438, 1030, 790], [1952, 1534, 1112, 842], [2068, 1634, 1168, 898],
+                [2188, 1738, 1228, 958], [2303, 1846, 1283, 983], [2431, 1958, 1351, 1051],
+                [2563, 2074, 1423, 1115], [2699, 2194, 1499, 1183], [2809, 2308, 1579, 1241],
+                [2953, 2436, 1663, 1313]
+            ];
+            for (var i = 0; i < maxLength.length; i++) {
+                var l = maxLength[i][this.errorCorrectLevel];
+                if (length <= l) return i + 1;
+            }
+            return -1;
+        };
+
+        QRCode.prototype.createData = function(text, errorCorrectLevel) {
+            var mode = this.getMode(text);
+            var blocks = [];
+            var data = this.getBytes(text, mode);
+            var totalDataCount = 0;
+            var totalCodeCount = this.getTotalCodeCount();
+            var dataCount = this.getDataCount();
+            
+            var blocks1 = Math.floor(this.typeNumber * 17 + 13);
+            var blocks2 = this.typeNumber % 3 == 2 ? 1 : 0;
+            var totalBlocks = blocks1 + blocks2;
+            
+            for (var i = 0; i < blocks1; i++) {
+                blocks.push({ data: [], error: [] });
+            }
+            for (var i = 0; i < blocks2; i++) {
+                blocks.push({ data: [], error: [] });
+            }
+            
+            var dataIndex = 0;
+            for (var i = 0; i < blocks.length; i++) {
+                var blockSize = Math.ceil(data.length / blocks.length);
+                for (var j = 0; j < blockSize && dataIndex < data.length; j++) {
+                    blocks[i].data.push(data[dataIndex++]);
+                }
+            }
+            
+            var errorCodeLength = this.getErrorLength();
+            for (var i = 0; i < blocks.length; i++) {
+                var errorData = this.createErrorData(blocks[i].data, errorCodeLength);
+                blocks[i].error = errorData;
+            }
+            
+            var code = [];
+            for (var i = 0; i < blocks[0].data.length; i++) {
+                for (var j = 0; j < blocks.length; j++) {
+                    if (i < blocks[j].data.length) code.push(blocks[j].data[i]);
+                }
+            }
+            for (var i = 0; i < blocks[0].error.length; i++) {
+                for (var j = 0; j < blocks.length; j++) {
+                    if (i < blocks[j].error.length) code.push(blocks[j].error[i]);
+                }
+            }
+            
+            return code;
+        };
+
+        QRCode.prototype.getMode = function(text) {
+            for (var i = 0; i < text.length; i++) {
+                var c = text.charCodeAt(i);
+                if (c > 127) return 2;
+            }
+            return 1;
+        };
+
+        QRCode.prototype.getBytes = function(text, mode) {
+            var bytes = [];
+            if (mode == 1) {
+                for (var i = 0; i < text.length; i++) {
+                    bytes.push(text.charCodeAt(i));
+                }
+            } else if (mode == 2) {
+                for (var i = 0; i < text.length; i++) {
+                    var c = text.charCodeAt(i);
+                    bytes.push((c >> 8) & 0xff);
+                    bytes.push(c & 0xff);
+                }
+            }
+            return bytes;
+        };
+
+        QRCode.prototype.getTotalCodeCount = function() {
+            return Math.pow(this.typeNumber * 4 + 17, 2);
+        };
+
+        QRCode.prototype.getDataCount = function() {
+            var rs = [
+                [26, 19], [44, 34], [70, 55], [100, 80], [134, 108], [172, 136],
+                [196, 156], [242, 194], [292, 232], [346, 274], [404, 318], [466, 364],
+                [532, 414], [582, 454], [650, 508], [722, 564], [798, 624], [878, 688],
+                [962, 754], [1050, 824], [1142, 898], [1238, 974], [1338, 1054], [1442, 1138],
+                [1550, 1224], [1662, 1314], [1778, 1408], [1898, 1506], [2022, 1608], [2150, 1714],
+                [2282, 1824], [2418, 1938], [2558, 2056], [2702, 2178], [2850, 2304], [3002, 2434],
+                [3158, 2568], [3318, 2706], [3482, 2848], [3650, 2994]
+            ];
+            var index = this.typeNumber - 1;
+            return rs[index][this.errorCorrectLevel];
+        };
+
+        QRCode.prototype.getErrorLength = function() {
+            var rs = [
+                [7, 10, 13, 17], [10, 16, 22, 28], [15, 24, 34, 44], [20, 32, 46, 60],
+                [26, 42, 60, 78], [36, 56, 80, 104], [40, 64, 92, 120], [48, 76, 108, 140],
+                [60, 92, 130, 168], [72, 110, 156, 200], [80, 128, 180, 232], [96, 152, 210, 264],
+                [104, 168, 232, 296], [120, 192, 264, 336], [132, 216, 296, 372], [144, 240, 330, 412],
+                [168, 280, 374, 456], [180, 308, 418, 504], [196, 336, 458, 546], [224, 376, 512, 600],
+                [224, 408, 560, 660], [252, 448, 624, 728], [272, 480, 666, 784], [300, 532, 720, 856],
+                [312, 560, 750, 900], [336, 612, 816, 960], [360, 660, 876, 1050], [390, 720, 954, 1110],
+                [408, 750, 1002, 1200], [444, 816, 1068, 1260], [480, 864, 1128, 1350], [516, 924, 1224, 1440],
+                [552, 984, 1284, 1530], [588, 1056, 1356, 1620], [624, 1116, 1428, 1716], [660, 1188, 1512, 1806],
+                [708, 1272, 1596, 1908]
+            ];
+            var index = this.typeNumber - 1;
+            return rs[index][this.errorCorrectLevel];
+        };
+
+        QRCode.prototype.createErrorData = function(data, length) {
+            var generator = this.getGenerator(length);
+            var result = [];
+            for (var i = 0; i < length; i++) result.push(0);
+            for (var i = 0; i < data.length; i++) {
+                var fb = data[i] ^ result[0];
+                result.shift();
+                result.push(0);
+                if (fb != 0) {
+                    for (var j = 0; j < generator.length; j++) {
+                        result[j] ^= generator[j];
+                    }
+                }
+            }
+            return result;
+        };
+
+        QRCode.prototype.getGenerator = function(length) {
+            var rs = [
+                [0x01, 0x01], [0x01, 0x03], [0x01, 0x05, 0x01], [0x01, 0x07, 0x03, 0x01],
+                [0x01, 0x09, 0x0f, 0x05, 0x01], [0x01, 0x0b, 0x13, 0x09, 0x03, 0x01],
+                [0x01, 0x0d, 0x1b, 0x11, 0x07, 0x03, 0x01], [0x01, 0x0f, 0x23, 0x1d, 0x0f, 0x05, 0x03, 0x01],
+                [0x01, 0x11, 0x2f, 0x33, 0x1b, 0x0d, 0x07, 0x03, 0x01], [0x01, 0x13, 0x37, 0x3f, 0x2f, 0x19, 0x0f, 0x05, 0x03, 0x01]
+            ];
+            return rs[length - 1] || [0x01];
+        };
+
+        QRCode.prototype.getModuleCount = function() {
+            return this.typeNumber * 4 + 17;
+        };
+
+        QRCode.prototype.isDark = function(row, col) {
+            var moduleCount = this.getModuleCount();
+            if (row < 0 || row >= moduleCount || col < 0 || col >= moduleCount) return false;
+            
+            var index = Math.floor(row / 2) * moduleCount + col;
+            if (row % 2 == 1) {
+                index = (Math.floor(row / 2) + 1) * moduleCount - 1 - col;
+            }
+            
+            if (index < this.qrcode.length) {
+                return (this.qrcode[index] >> (7 - (row % 8))) & 1;
+            }
+            return false;
+        };
+
+        QRCode.prototype.draw = function(canvas) {
+            var ctx = canvas.getContext('2d');
+            var moduleCount = this.getModuleCount();
+            var size = canvas.width / moduleCount;
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = '#000000';
+            for (var row = 0; row < moduleCount; row++) {
+                for (var col = 0; col < moduleCount; col++) {
+                    if (this.isDark(row, col)) {
+                        ctx.fillRect(col * size, row * size, size, size);
+                    }
+                }
+            }
+            
+            this.drawPositionPattern(ctx, 6, 6, size);
+            this.drawPositionPattern(ctx, moduleCount - 7, 6, size);
+            this.drawPositionPattern(ctx, 6, moduleCount - 7, size);
+        };
+
+        QRCode.prototype.drawPositionPattern = function(ctx, row, col, size) {
+            ctx.fillStyle = '#000000';
+            for (var i = -1; i <= 7; i++) {
+                for (var j = -1; j <= 7; j++) {
+                    if ((i >= 0 && i <= 6 && j >= 0 && j <= 6) || 
+                        (i == -1 || i == 7 || j == -1 || j == 7)) {
+                        ctx.fillRect((col + j) * size, (row + i) * size, size, size);
+                    }
+                }
+            }
+            ctx.fillStyle = '#ffffff';
+            for (var i = 1; i <= 5; i++) {
+                for (var j = 1; j <= 5; j++) {
+                    ctx.fillRect((col + j) * size, (row + i) * size, size, size);
+                }
+            }
+            ctx.fillStyle = '#000000';
+            for (var i = 2; i <= 4; i++) {
+                for (var j = 2; j <= 4; j++) {
+                    ctx.fillRect((col + j) * size, (row + i) * size, size, size);
+                }
+            }
+        };
+
+        // 生成二维码
+        window.onload = function() {
+            var url = 'http://192.168.172.168:5000/index.html';
+            var qrcode = new QRCode();
+            qrcode.make(url);
+            
+            var canvas = document.getElementById('qrcode');
+            qrcode.draw(canvas);
+        };
+    </script>
+</body>
+</html>

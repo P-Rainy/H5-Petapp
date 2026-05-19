@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>户外散步 - 伴宠</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .walk-page {
+            min-height: 100vh;
+            background: var(--background-color);
+            padding-bottom: 80px;
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            padding: 20px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            border-radius: var(--border-radius-full);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .page-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        /* 散步画布 */
+        .walk-canvas {
+            background: var(--card-bg);
+            margin: 15px;
+            border-radius: var(--border-radius-lg);
+            height: 350px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            touch-action: none;
+        }
+        
+        .scene-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 150px;
+            opacity: 0.3;
+        }
+        
+        .walk-pet {
+            position: absolute;
+            font-size: 80px;
+            cursor: grab;
+            transition: left 0.5s, top 0.5s;
+            user-select: none;
+        }
+        
+        .walk-pet:active {
+            cursor: grabbing;
+        }
+        
+        /* 事件提示 */
+        .event-popup {
+            position: absolute;
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: var(--border-radius-md);
+            box-shadow: 0 4px 15px var(--shadow-hover);
+            animation: bounceIn 0.5s ease;
+            z-index: 10;
+            display: none;
+        }
+        
+        .event-popup.show {
+            display: block;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .event-icon {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+        
+        .event-text {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        /* 进度条 */
+        .progress-section {
+            padding: 15px;
+        }
+        
+        .progress-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .progress-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .progress-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .progress-icon {
+            font-size: 24px;
+        }
+        
+        .progress-bar-container {
+            flex: 1;
+            height: 20px;
+            background: var(--primary-light);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--primary-dark));
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            font-size: 11px;
+            color: white;
+            font-weight: 600;
+        }
+        
+        /* 场景选择 */
+        .scene-selector {
+            padding: 0 15px;
+        }
+        
+        .scene-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .scene-options {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .scene-btn {
+            flex-shrink: 0;
+            padding: 15px 20px;
+            border: 2px solid var(--primary-light);
+            background: var(--card-bg);
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .scene-btn.active {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+        }
+        
+        .scene-icon {
+            font-size: 35px;
+        }
+        
+        .scene-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .scene-bonus {
+            font-size: 11px;
+            color: var(--primary-dark);
+        }
+        
+        /* 开始散步按钮 */
+        .start-walk {
+            padding: 15px;
+        }
+        
+        .walk-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--accent-color), #A8D5BA);
+            border: none;
+            border-radius: var(--border-radius-lg);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all var(--transition-fast);
+        }
+        
+        .walk-btn:active {
+            transform: scale(0.98);
+        }
+        
+        /* 奖励弹窗 */
+        .reward-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .reward-modal.active {
+            display: flex;
+        }
+        
+        .reward-content {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            padding: 40px;
+            text-align: center;
+            max-width: 90%;
+            width: 300px;
+            animation: bounceIn 0.5s ease;
+        }
+        
+        .reward-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .reward-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .reward-detail {
+            font-size: 16px;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+        
+        .reward-shells {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+        }
+        
+        .reward-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-color);
+            border: none;
+            border-radius: var(--border-radius-md);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="walk-page">
+        <!-- 顶部栏 -->
+        <div class="page-header">
+            <button class="back-btn" onclick="goBack()">←</button>
+            <h1 class="page-title">🌳 户外散步</h1>
+        </div>
+        
+        <!-- 散步画布 -->
+        <div class="walk-canvas" id="walkCanvas">
+            <div class="scene-bg" id="sceneBg">🌳</div>
+            <div class="walk-pet" id="walkPet">🐱</div>
+            <div class="event-popup" id="eventPopup">
+                <div class="event-icon" id="eventIcon">🐚</div>
+                <div class="event-text" id="eventText">捡到贝壳！</div>
+            </div>
+        </div>
+        
+        <!-- 进度 -->
+        <div class="progress-section">
+            <div class="progress-card">
+                <div class="progress-title">🎯 散步进度</div>
+                <div class="progress-item">
+                    <span class="progress-icon">📏</span>
+                    <div class="progress-bar-container">
+                        <div class="progress-fill" id="distanceBar" style="width: 0%;">
+                            <span id="distanceValue">0</span>m
+                        </div>
+                    </div>
+                </div>
+                <div class="progress-item">
+                    <span class="progress-icon">⏱️</span>
+                    <div class="progress-bar-container">
+                        <div class="progress-fill" id="timeBar" style="width: 0%; background: linear-gradient(90deg, var(--accent-color), var(--success-color));">
+                            <span id="timeValue">0</span>秒
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 场景选择 -->
+        <div class="scene-selector">
+            <div class="scene-title">选择散步场景</div>
+            <div class="scene-options">
+                <button class="scene-btn active" data-scene="park" onclick="selectScene('park', '🌳')">
+                    <span class="scene-icon">🌳</span>
+                    <span class="scene-name">公园</span>
+                    <span class="scene-bonus">x1.0</span>
+                </button>
+                <button class="scene-btn" data-scene="beach" onclick="selectScene('beach', '🏖️')">
+                    <span class="scene-icon">🏖️</span>
+                    <span class="scene-name">海边</span>
+                    <span class="scene-bonus">x1.5</span>
+                </button>
+                <button class="scene-btn" data-scene="forest" onclick="selectScene('forest', '🌲')">
+                    <span class="scene-icon">🌲</span>
+                    <span class="scene-name">森林</span>
+                    <span class="scene-bonus">x1.2</span>
+                </button>
+                <button class="scene-btn" data-scene="mountain" onclick="selectScene('mountain', '⛰️')">
+                    <span class="scene-icon">⛰️</span>
+                    <span class="scene-name">山顶</span>
+                    <span class="scene-bonus">x2.0</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 开始按钮 -->
+        <div class="start-walk">
+            <button class="walk-btn" onclick="startWalk()">
+                🚶 开始散步
+            </button>
+        </div>
+    </div>
+    
+    <!-- 奖励弹窗 -->
+    <div class="reward-modal" id="rewardModal">
+        <div class="reward-content">
+            <div class="reward-icon">🎉</div>
+            <div class="reward-title">散步完成！</div>
+            <div class="reward-detail" id="rewardDetail">探索了美丽的风光</div>
+            <div class="reward-shells" id="rewardShells">🐚 +15</div>
+            <button class="reward-btn" onclick="closeReward()">太棒了！</button>
+        </div>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script>
+        let currentScene = 'park';
+        let isWalking = false;
+        let walkDuration = 0;
+        let walkInterval = null;
+        let totalDistance = 0;
+        
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!Utils.checkAuth()) return;
+            
+            await loadPetInfo();
+            initPetDrag();
+        });
+        
+        // 加载宠物信息
+        async function loadPetInfo() {
+            try {
+                const result = await PetAPI.getInfo();
+                const pet = result.data;
+                
+                const typeEmojis = {
+                    'cat': '🐱',
+                    'dog': '🐶',
+                    'rabbit': '🐰',
+                    'turtle': '🐢'
+                };
+                
+                document.getElementById('walkPet').textContent = typeEmojis[pet.pet_type] || '🐱';
+                
+            } catch (error) {
+                console.error('加载宠物信息失败:', error);
+            }
+        }
+        
+        // 初始化宠物拖拽
+        function initPetDrag() {
+            const pet = document.getElementById('walkPet');
+            const canvas = document.getElementById('walkCanvas');
+            let isDragging = false;
+            let startX, startY;
+            
+            pet.addEventListener('mousedown', startDrag);
+            pet.addEventListener('touchstart', startDrag);
+            
+            function startDrag(e) {
+                if (isWalking) return;
+                
+                isDragging = true;
+                const point = e.touches ? e.touches[0] : e;
+                const rect = canvas.getBoundingClientRect();
+                startX = point.clientX - pet.offsetLeft;
+                startY = point.clientY - pet.offsetTop;
+                
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('touchmove', drag);
+                document.addEventListener('mouseup', stopDrag);
+                document.addEventListener('touchend', stopDrag);
+            }
+            
+            function drag(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+                
+                const point = e.touches ? e.touches[0] : e;
+                const rect = canvas.getBoundingClientRect();
+                
+                let x = point.clientX - startX;
+                let y = point.clientY - startY;
+                
+                x = Math.max(0, Math.min(x, rect.width - 80));
+                y = Math.max(0, Math.min(y, rect.height - 80));
+                
+                pet.style.left = x + 'px';
+                pet.style.top = y + 'px';
+            }
+            
+            function stopDrag() {
+                isDragging = false;
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('touchmove', drag);
+                document.removeEventListener('mouseup', stopDrag);
+                document.removeEventListener('touchend', stopDrag);
+            }
+        }
+        
+        // 选择场景
+        function selectScene(scene, icon) {
+            currentScene = scene;
+            document.getElementById('sceneBg').textContent = icon;
+            
+            document.querySelectorAll('.scene-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-scene="${scene}"]`).classList.add('active');
+        }
+        
+        // 开始散步
+        async function startWalk() {
+            if (isWalking) {
+                endWalk();
+                return;
+            }
+            
+            isWalking = true;
+            document.querySelector('.walk-btn').textContent = '⏹️ 结束散步';
+            
+            walkDuration = 0;
+            totalDistance = 0;
+            
+            walkInterval = setInterval(() => {
+                walkDuration++;
+                totalDistance += Math.floor(Math.random() * 30) + 10;
+                
+                document.getElementById('timeValue').textContent = walkDuration;
+                document.getElementById('distanceValue').textContent = totalDistance;
+                
+                // 随机触发事件
+                if (Math.random() < 0.2) {
+                    triggerRandomEvent();
+                }
+                
+                // 宠物随机移动
+                if (walkDuration % 5 === 0) {
+                    movePetRandomly();
+                }
+                
+                // 心情提升
+                if (walkDuration % 10 === 0) {
+                    updateMood();
+                }
+                
+            }, 1000);
+        }
+        
+        // 结束散步
+        async function endWalk() {
+            isWalking = false;
+            clearInterval(walkInterval);
+            
+            document.querySelector('.walk-btn').textContent = '🚶 开始散步';
+            
+            // 调用API保存散步记录
+            try {
+                const result = await WalkAPI.startWalk(currentScene);
+                
+                // 显示奖励
+                document.getElementById('rewardDetail').textContent = 
+                    `走了 ${totalDistance} 米，探索了 ${Math.floor(walkDuration / 60)} 分钟`;
+                document.getElementById('rewardShells').textContent = 
+                    `🐚 +${result.data.shells_earned}`;
+                
+                document.getElementById('rewardModal').classList.add('active');
+                
+            } catch (error) {
+                Utils.showToast('散步结束');
+            }
+            
+            // 重置进度
+            setTimeout(() => {
+                document.getElementById('distanceValue').textContent = '0';
+                document.getElementById('timeValue').textContent = '0';
+            }, 2000);
+        }
+        
+        // 触发随机事件
+        function triggerRandomEvent() {
+            const events = [
+                { icon: '🐚', text: '捡到贝壳！', reward: 5 },
+                { icon: '🎁', text: '发现小礼物！', reward: 8 },
+                { icon: '🐿️', text: '偶遇小松鼠！', reward: 0 },
+                { icon: '🌸', text: '飘来美丽花瓣！', reward: 3 },
+                { icon: '✨', text: '闪闪发光的东西！', reward: 10 }
+            ];
+            
+            const event = events[Math.floor(Math.random() * events.length)];
+            
+            const popup = document.getElementById('eventPopup');
+            document.getElementById('eventIcon').textContent = event.icon;
+            document.getElementById('eventText').textContent = event.text;
+            
+            // 随机位置显示
+            const canvas = document.getElementById('walkCanvas');
+            popup.style.left = Math.random() * (canvas.offsetWidth - 150) + 'px';
+            popup.style.top = Math.random() * (canvas.offsetHeight - 100) + 'px';
+            
+            popup.classList.add('show');
+            
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 2000);
+        }
+        
+        // 宠物随机移动
+        function movePetRandomly() {
+            const pet = document.getElementById('walkPet');
+            const canvas = document.getElementById('walkCanvas');
+            
+            const x = Math.random() * (canvas.offsetWidth - 80);
+            const y = Math.random() * (canvas.offsetHeight - 80);
+            
+            pet.style.left = x + 'px';
+            pet.style.top = y + 'px';
+        }
+        
+        // 更新心情
+        async function updateMood() {
+            try {
+                await PetAPI.play();
+            } catch (error) {
+                console.error('更新心情失败:', error);
+            }
+        }
+        
+        // 关闭奖励弹窗
+        function closeReward() {
+            document.getElementById('rewardModal').classList.remove('active');
+        }
+        
+        // 返回
+        function goBack() {
+            if (isWalking) {
+                if (confirm('散步还未结束，确定要离开吗？')) {
+                    endWalk();
+                    window.location.href = 'main.html';
+                }
+            } else {
+                window.location.href = 'main.html';
+            }
+        }
+    </script>
+    
+    <!-- 底部Tab栏 -->
+    <div class="tab-bar">
+        <button class="tab-item" onclick="navigateTo('main.html')">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">首页</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('levels.html')">
+            <span class="tab-icon">🎮</span>
+            <span class="tab-label">关卡</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('chat.html')">
+            <span class="tab-icon">�</span>
+            <span class="tab-label">聊天</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('profile.html')">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">我的</span>
+        </button>
+    </div>
+    
+    <script>
+        function navigateTo(page) {
+            if (isWalking) {
+                if (confirm('散步还未结束，确定要离开吗？')) {
+                    endWalk();
+                    window.location.href = page;
+                }
+            } else {
+                window.location.href = page;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#FFD6D0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>宠物消消乐 - 伴宠</title>
+    <style>
+        /* ========== 全局变量定义 ========== */
+        :root {
+            --primary-color: #FFD6D0;
+            --primary-dark: #FFB5AD;
+            --primary-light: #FFF2F1;
+            --text-color: #333333;
+            --text-light: #999999;
+            --card-bg: #FFFFFF;
+            --green-header: linear-gradient(135deg, #C8E6C9, #A5D6A7);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 24px;
+            --shadow: 0 4px 20px rgba(255, 214, 208, 0.3);
+        }
+
+        /* ========== 基础重置 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-light) 100%);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            padding-bottom: calc(env(safe-area-inset-bottom) + 15px);
+        }
+
+        /* ========== 游戏容器 ========== */
+        .game-container {
+            width: 100%;
+            max-width: 380px;
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        /* ========== 顶部标题栏 ========== */
+        .game-header {
+            background: var(--green-header);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .game-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .game-icon {
+            font-size: 28px;
+        }
+
+        .game-title h1 {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        /* ========== 数据面板 ========== */
+        .stats-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--primary-light);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-icon {
+            font-size: 20px;
+        }
+
+        .stat-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-color);
+            font-family: 'Helvetica Neue', Helvetica, sans-serif;
+        }
+
+        /* ========== 信息栏 ========== */
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--primary-light);
+        }
+
+        .target-info {
+            font-size: 13px;
+            color: var(--text-color);
+        }
+
+        .target-info span {
+            color: #E57373;
+            font-weight: 700;
+        }
+
+        .difficulty-info {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .difficulty-info span {
+            color: #FF5722;
+            font-weight: 600;
+        }
+
+        /* ========== 游戏棋盘区域 ========== */
+        .game-board-wrapper {
+            padding: 15px;
+            background: linear-gradient(180deg, #FFEEE9 0%, #FFD6D0 100%);
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 7px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 12px;
+            border-radius: var(--radius-lg);
+        }
+
+        /* ========== 棋盘格子 ========== */
+        .cell {
+            aspect-ratio: 1;
+            background: var(--primary-light);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .cell:active {
+            transform: scale(0.95);
+        }
+
+        .cell.selected {
+            background: #E8F5E9;
+            border-color: #4CAF50;
+            box-shadow: 0 0 15px rgba(76, 175, 80, 0.4);
+            transform: scale(1.05);
+        }
+
+        .cell.matched {
+            animation: matchPop 0.35s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+        }
+
+        @keyframes matchPop {
+            0% { transform: scale(1); opacity: 1; }
+            30% { transform: scale(1.3); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .cell.falling {
+            animation: fallIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes fallIn {
+            0% { transform: translateY(-60px); opacity: 0; }
+            60% { transform: translateY(3px); opacity: 1; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+
+        .cell.swapping {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* ========== 得分弹出动画 ========== */
+        .score-popup {
+            position: absolute;
+            font-size: 16px;
+            font-weight: 700;
+            color: #4CAF50;
+            pointer-events: none;
+            z-index: 10;
+            animation: scoreFloat 0.8s ease-out forwards;
+        }
+
+        @keyframes scoreFloat {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-40px); }
+        }
+
+        /* ========== 底部状态栏 ========== */
+        .game-footer {
+            padding: 15px;
+            background: linear-gradient(135deg, #FFD6D0, #FFB5AD);
+            padding-bottom: calc(env(safe-area-inset-bottom) + 15px);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .game-status {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--text-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:disabled {
+            background: #F5F5F5;
+            color: var(--text-light);
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.3);
+            color: var(--text-color);
+            border: 2px solid white;
+        }
+
+        .btn-secondary:active {
+            background: white;
+        }
+
+        /* ========== 结果弹窗 ========== */
+        .result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .result-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .result-modal {
+            width: 85%;
+            max-width: 320px;
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .result-overlay.show .result-modal {
+            transform: scale(1);
+        }
+
+        .result-header {
+            padding: 28px 20px;
+            text-align: center;
+            background: var(--green-header);
+        }
+
+        .result-icon {
+            font-size: 56px;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .result-content {
+            padding: 20px;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 18px;
+            padding: 14px;
+            background: var(--primary-light);
+            border-radius: var(--radius-lg);
+        }
+
+        .result-stat {
+            text-align: center;
+        }
+
+        .result-stat-label {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .result-stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .result-stat-value.gold {
+            color: #FFB300;
+        }
+
+        .result-message {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 18px;
+        }
+
+        .result-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .result-buttons .btn {
+            flex: 1;
+        }
+
+        /* ========== Toast提示 ========== */
+        .toast {
+            position: fixed;
+            bottom: calc(env(safe-area-inset-bottom) + 100px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.75);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 13px;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: rgba(76, 175, 80, 0.9);
+        }
+
+        .toast.error {
+            background: rgba(244, 67, 54, 0.9);
+        }
+    </style>
+</head>
+<body>
+    <!-- 游戏主容器 -->
+    <div class="game-container">
+        <!-- 顶部标题栏 -->
+        <div class="game-header">
+            <div class="game-title">
+                <span class="game-icon">🧩</span>
+                <h1>宠物消消乐</h1>
+            </div>
+        </div>
+
+        <!-- 数据面板 -->
+        <div class="stats-panel">
+            <div class="stat-item">
+                <span class="stat-icon">⏱️</span>
+                <div class="stat-content">
+                    <span class="stat-label">时间</span>
+                    <span class="stat-value" id="timer">60</span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <span class="stat-icon">🎯</span>
+                <div class="stat-content">
+                    <span class="stat-label">得分</span>
+                    <span class="stat-value" id="score">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 信息栏 -->
+        <div class="info-bar">
+            <div class="target-info">目标分数: <span id="targetScore">100</span> 分</div>
+            <div class="difficulty-info">难度: <span id="difficulty">普通</span></div>
+        </div>
+
+        <!-- 游戏棋盘 -->
+        <div class="game-board-wrapper">
+            <div class="game-board" id="gameBoard"></div>
+        </div>
+
+        <!-- 底部状态栏 -->
+        <div class="game-footer">
+            <div class="footer-content">
+                <div class="game-status" id="gameStatus">准备开始</div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="startBtn" onclick="startGame()">开始游戏</button>
+                <button class="btn btn-secondary" onclick="goBack()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果弹窗 -->
+    <div class="result-overlay" id="resultOverlay">
+        <div class="result-modal">
+            <div class="result-header">
+                <div class="result-icon" id="resultIcon">🎉</div>
+                <div class="result-title" id="resultTitle">游戏结束</div>
+            </div>
+            <div class="result-content">
+                <div class="result-stats">
+                    <div class="result-stat">
+                        <div class="result-stat-label">最终得分</div>
+                        <div class="result-stat-value" id="finalScore">0</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-stat-label">获得贝壳</div>
+                        <div class="result-stat-value gold" id="finalReward">0</div>
+                    </div>
+                </div>
+                <div class="result-message" id="resultMessage"></div>
+                <div class="result-buttons">
+                    <button class="btn btn-secondary" onclick="goBack()">关闭</button>
+                    <button class="btn btn-primary" onclick="restartGame()">再来一局</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast提示 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ========== 游戏配置常量 ==========
+        const BOARD_SIZE = 4;        // 棋盘大小 4x4
+        const ANIMALS = ['🐰', '🐶', '🦊', '🐻', '🐯', '🐨', '🐱', '🐼'];  // 8种动物
+        const GAME_TIME = 60;        // 游戏时长（秒）
+        const TARGET_SCORE = 100;    // 目标分数
+        const BASE_SCORE_3 = 10;     // 3消基础分
+        const BASE_SCORE_4 = 20;     // 4消得分
+        const BASE_SCORE_5 = 40;     // 5消及以上得分
+        const COMBO_BONUS = 0.2;     // 连击加成比例
+
+        // ========== 游戏状态对象 ==========
+        let gameState = {
+            board: [],           // 棋盘数据 (4x4二维数组)
+            selectedCell: null,  // 选中的格子 {row, col}
+            score: 0,            // 当前得分
+            timeLeft: GAME_TIME, // 剩余时间
+            isRunning: false,    // 游戏是否运行中
+            timerInterval: null, // 计时器
+            isProcessing: false, // 是否正在处理动画
+            combo: 0,            // 连击数
+            swapSource: null,    // 交换源位置
+            swapTarget: null     // 交换目标位置
+        };
+
+        // ========== 音效管理器 ==========
+        const SoundManager = {
+            audioContext: null,
+            
+            // 初始化音频上下文
+            init() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) { console.log('浏览器不支持Web Audio API'); }
+            },
+            
+            // 播放消除音效（带连击音调变化）
+            playMatch(combo = 0) {
+                if (!this.audioContext) return;
+                const ctx = this.audioContext;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(500 + combo * 100, ctx.currentTime);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.2);
+            },
+            
+            // 播放点击音效
+            playClick() {
+                if (!this.audioContext) return;
+                const ctx = this.audioContext;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.05, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.1);
+            },
+            
+            // 播放成功音效
+            playSuccess() {
+                if (!this.audioContext) return;
+                const ctx = this.audioContext;
+                [523, 659, 784, 1047].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.15);
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.15);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.15 + 0.3);
+                    osc.start(ctx.currentTime + i * 0.15);
+                    osc.stop(ctx.currentTime + i * 0.15 + 0.3);
+                });
+            },
+            
+            // 播放失败音效
+            playFail() {
+                if (!this.audioContext) return;
+                const ctx = this.audioContext;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                osc.start(ctx.currentTime);
+                osc.stop(ctx.currentTime + 0.3);
+            }
+        };
+
+        // ========== 页面初始化 ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            SoundManager.init();
+            initBoard();
+            updateDisplay();
+        });
+
+        /**
+         * 初始化棋盘（确保初始没有三连）
+         */
+        function initBoard() {
+            const boardElement = document.getElementById('gameBoard');
+            boardElement.innerHTML = '';
+            gameState.board = [];
+
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                gameState.board[row] = [];
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    let animal;
+                    // 确保初始棋盘没有三连
+                    do {
+                        animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+                    } while (checkInitialMatch(row, col, animal));
+
+                    gameState.board[row][col] = animal;
+                    const cell = createCell(row, col, animal);
+                    boardElement.appendChild(cell);
+                }
+            }
+        }
+
+        /**
+         * 检查放置动物后是否会形成三连
+         */
+        function checkInitialMatch(row, col, animal) {
+            // 检查左边两个是否相同
+            if (col >= 2) {
+                if (gameState.board[row][col - 1] === animal && 
+                    gameState.board[row][col - 2] === animal) {
+                    return true;
+                }
+            }
+            // 检查上边两个是否相同
+            if (row >= 2) {
+                if (gameState.board[row - 1] && gameState.board[row - 1][col] === animal && 
+                    gameState.board[row - 2] && gameState.board[row - 2][col] === animal) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /**
+         * 创建棋盘格子元素
+         */
+        function createCell(row, col, animal) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.textContent = animal;
+            cell.dataset.row = row;
+            cell.dataset.col = col;
+            
+            // 添加点击/触摸事件
+            cell.addEventListener('click', () => handleCellClick(row, col));
+            cell.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                handleCellClick(row, col);
+            }, { passive: false });
+            
+            return cell;
+        }
+
+        /**
+         * 开始游戏
+         */
+        function startGame() {
+            // 重置游戏状态
+            gameState.isRunning = true;
+            gameState.score = 0;
+            gameState.timeLeft = GAME_TIME;
+            gameState.selectedCell = null;
+            gameState.isProcessing = false;
+            gameState.combo = 0;
+            gameState.swapSource = null;
+            gameState.swapTarget = null;
+
+            // 重新初始化棋盘
+            initBoard();
+            updateDisplay();
+
+            // 更新按钮状态
+            document.getElementById('startBtn').textContent = '游戏中...';
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('gameStatus').textContent = '游戏进行中';
+
+            // 启动计时器
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                document.getElementById('timer').textContent = gameState.timeLeft;
+
+                // 检查游戏结束条件
+                if (gameState.timeLeft <= 0) {
+                    endGame(gameState.score >= TARGET_SCORE);
+                }
+            }, 1000);
+
+            // 显示开始提示
+            showToast('游戏开始！点击方块交换位置', 'success');
+        }
+
+        /**
+         * 处理格子点击（核心交互逻辑）
+         */
+        function handleCellClick(row, col) {
+            // 如果游戏未运行或正在处理动画，则忽略点击
+            if (!gameState.isRunning || gameState.isProcessing) return;
+
+            // 播放点击音效
+            SoundManager.playClick();
+            
+            const cells = document.querySelectorAll('.cell');
+            const clickedIndex = row * BOARD_SIZE + col;
+
+            // 如果没有选中任何格子
+            if (gameState.selectedCell === null) {
+                // 选中当前格子
+                gameState.selectedCell = { row, col };
+                cells[clickedIndex].classList.add('selected');
+            } else {
+                // 获取之前选中的格子位置
+                const { row: sRow, col: sCol } = gameState.selectedCell;
+                const selectedIndex = sRow * BOARD_SIZE + sCol;
+
+                // 取消之前的选中状态
+                cells[selectedIndex].classList.remove('selected');
+
+                // 检查是否点击相邻格子
+                if (isAdjacent(sRow, sCol, row, col)) {
+                    // 尝试交换
+                    trySwap(sRow, sCol, row, col);
+                } else if (sRow === row && sCol === col) {
+                    // 点击同一个格子，取消选中
+                    gameState.selectedCell = null;
+                } else {
+                    // 点击非相邻格子，选中新格子
+                    gameState.selectedCell = { row, col };
+                    cells[clickedIndex].classList.add('selected');
+                }
+            }
+        }
+
+        /**
+         * 检查两个格子是否相邻（上下左右）
+         */
+        function isAdjacent(r1, c1, r2, c2) {
+            return (Math.abs(r1 - r2) === 1 && c1 === c2) || 
+                   (Math.abs(c1 - c2) === 1 && r1 === r2);
+        }
+
+        /**
+         * 尝试交换两个格子（完整交换逻辑）
+         */
+        async function trySwap(r1, c1, r2, c2) {
+            // 设置处理状态，防止重复操作
+            gameState.isProcessing = true;
+            gameState.selectedCell = null;
+
+            // 记录交换位置
+            gameState.swapSource = { row: r1, col: c1 };
+            gameState.swapTarget = { row: r2, col: c2 };
+
+            // 执行交换
+            swapBoard(r1, c1, r2, c2);
+            await animateSwap(r1, c1, r2, c2);
+
+            // 查找匹配
+            const matches = findAllMatches();
+            
+            if (matches.length > 0) {
+                // 有匹配，处理消除（重置连击）
+                gameState.combo = 0;
+                await processMatches(matches);
+            } else {
+                // 无匹配，交换回来（回弹动画）
+                swapBoard(r1, c1, r2, c2);
+                await animateSwap(r1, c1, r2, c2);
+                showToast('无法消除', 'error');
+            }
+
+            // 重置处理状态
+            gameState.isProcessing = false;
+            gameState.swapSource = null;
+            gameState.swapTarget = null;
+        }
+
+        /**
+         * 在数据层面交换两个格子
+         */
+        function swapBoard(r1, c1, r2, c2) {
+            const temp = gameState.board[r1][c1];
+            gameState.board[r1][c1] = gameState.board[r2][c2];
+            gameState.board[r2][c2] = temp;
+        }
+
+        /**
+         * 交换动画
+         */
+        async function animateSwap(r1, c1, r2, c2) {
+            const cells = document.querySelectorAll('.cell');
+            const idx1 = r1 * BOARD_SIZE + c1;
+            const idx2 = r2 * BOARD_SIZE + c2;
+
+            // 添加交换动画类
+            cells[idx1].classList.add('swapping');
+            cells[idx2].classList.add('swapping');
+
+            // 更新显示内容
+            cells[idx1].textContent = gameState.board[r1][c1];
+            cells[idx2].textContent = gameState.board[r2][c2];
+
+            // 等待动画完成
+            await delay(250);
+
+            // 移除动画类
+            cells[idx1].classList.remove('swapping');
+            cells[idx2].classList.remove('swapping');
+        }
+
+        /**
+         * 查找所有匹配的方块（核心消除检测算法）
+         * 检测横向和纵向的连续相同动物，3个及以上即可消除
+         */
+        function findAllMatches() {
+            const matches = new Set();
+
+            // 检查横向匹配
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                for (let col = 0; col < BOARD_SIZE - 2; col++) {
+                    const animal = gameState.board[row][col];
+                    if (!animal) continue;
+                    
+                    // 检查是否有三连
+                    if (gameState.board[row][col + 1] === animal && 
+                        gameState.board[row][col + 2] === animal) {
+                        // 找到三连，继续检查是否有更多连续相同
+                        let matchLength = 3;
+                        while (col + matchLength < BOARD_SIZE && 
+                               gameState.board[row][col + matchLength] === animal) {
+                            matchLength++;
+                        }
+                        // 将所有匹配位置添加到集合中
+                        for (let i = 0; i < matchLength; i++) {
+                            matches.add(`${row},${col + i}`);
+                        }
+                    }
+                }
+            }
+
+            // 检查纵向匹配
+            for (let col = 0; col < BOARD_SIZE; col++) {
+                for (let row = 0; row < BOARD_SIZE - 2; row++) {
+                    const animal = gameState.board[row][col];
+                    if (!animal) continue;
+                    
+                    // 检查是否有三连
+                    if (gameState.board[row + 1][col] === animal && 
+                        gameState.board[row + 2][col] === animal) {
+                        // 找到三连，继续检查是否有更多连续相同
+                        let matchLength = 3;
+                        while (row + matchLength < BOARD_SIZE && 
+                               gameState.board[row + matchLength][col] === animal) {
+                            matchLength++;
+                        }
+                        // 将所有匹配位置添加到集合中
+                        for (let i = 0; i < matchLength; i++) {
+                            matches.add(`${row + i},${col}`);
+                        }
+                    }
+                }
+            }
+
+            // 转换为数组格式返回
+            return Array.from(matches).map(m => {
+                const [r, c] = m.split(',').map(Number);
+                return { row: r, col: c };
+            });
+        }
+
+        /**
+         * 处理匹配消除（完整消除流程）
+         */
+        async function processMatches(matches) {
+            // 没有匹配则直接返回
+            if (matches.length === 0) return;
+
+            // 连击数增加
+            gameState.combo++;
+            
+            // 播放消除音效（带连击音调）
+            SoundManager.playMatch(gameState.combo);
+
+            // 根据消除数量计算得分
+            let score = 0;
+            if (matches.length === 3) {
+                score = BASE_SCORE_3;
+            } else if (matches.length === 4) {
+                score = BASE_SCORE_4;
+            } else {
+                score = BASE_SCORE_5;
+            }
+            
+            // 添加连击加成
+            score *= (1 + gameState.combo * COMBO_BONUS);
+            gameState.score += Math.floor(score);
+            
+            // 更新显示
+            updateDisplay();
+
+            // 添加消除动画
+            const cells = document.querySelectorAll('.cell');
+            matches.forEach(({ row, col }) => {
+                const idx = row * BOARD_SIZE + col;
+                cells[idx].classList.add('matched');
+            });
+
+            // 显示得分弹出
+            if (matches.length > 0) {
+                showScorePopup(matches[0].row, matches[0].col, `+${Math.floor(score)}`);
+            }
+
+            // 等待消除动画完成
+            await delay(350);
+
+            // 清除匹配的方块（设为null）
+            matches.forEach(({ row, col }) => {
+                gameState.board[row][col] = null;
+            });
+
+            // 移除消除动画类并执行下落填充
+            cells.forEach(cell => cell.classList.remove('matched'));
+            await dropAndFill();
+
+            // 检查是否达到目标分数
+            if (gameState.score >= TARGET_SCORE) {
+                endGame(true);
+                return;
+            }
+
+            // 检查是否有新的匹配（连锁消除）
+            const newMatches = findAllMatches();
+            if (newMatches.length > 0) {
+                // 短暂延迟后继续消除
+                await delay(150);
+                await processMatches(newMatches);
+            } else {
+                // 没有新匹配，重置连击
+                gameState.combo = 0;
+            }
+        }
+
+        /**
+         * 方块下落并填充空位（完整下落逻辑）
+         */
+        async function dropAndFill() {
+            const cells = document.querySelectorAll('.cell');
+
+            // 每列独立处理下落
+            for (let col = 0; col < BOARD_SIZE; col++) {
+                let emptySpaces = 0;
+                
+                // 从下往上遍历
+                for (let row = BOARD_SIZE - 1; row >= 0; row--) {
+                    if (gameState.board[row][col] === null) {
+                        // 发现空位
+                        emptySpaces++;
+                    } else if (emptySpaces > 0) {
+                        // 移动方块到下方空位
+                        gameState.board[row + emptySpaces][col] = gameState.board[row][col];
+                        gameState.board[row][col] = null;
+                    }
+                }
+
+                // 在顶部填充新方块
+                for (let row = 0; row < emptySpaces; row++) {
+                    gameState.board[row][col] = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+                }
+            }
+
+            // 更新显示并添加下落动画
+            for (let row = 0; row < BOARD_SIZE; row++) {
+                for (let col = 0; col < BOARD_SIZE; col++) {
+                    const idx = row * BOARD_SIZE + col;
+                    cells[idx].textContent = gameState.board[row][col];
+                    cells[idx].classList.add('falling');
+                }
+            }
+
+            // 等待动画完成
+            await delay(300);
+
+            // 移除动画类
+            cells.forEach(cell => cell.classList.remove('falling'));
+        }
+
+        /**
+         * 显示得分弹出动画
+         */
+        function showScorePopup(row, col, text) {
+            const cells = document.querySelectorAll('.cell');
+            const idx = row * BOARD_SIZE + col;
+            const cell = cells[idx];
+            const rect = cell.getBoundingClientRect();
+            
+            const popup = document.createElement('div');
+            popup.className = 'score-popup';
+            popup.textContent = text;
+            popup.style.left = `${rect.left + rect.width / 2}px`;
+            popup.style.top = `${rect.top}px`;
+            
+            document.body.appendChild(popup);
+            setTimeout(() => popup.remove(), 800);
+        }
+
+        /**
+         * 更新显示（得分和时间）
+         */
+        function updateDisplay() {
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('timer').textContent = gameState.timeLeft;
+        }
+
+        /**
+         * 结束游戏
+         */
+        async function endGame(isWin) {
+            // 设置游戏为非运行状态
+            gameState.isRunning = false;
+            
+            // 停止计时器
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+
+            // 播放音效
+            if (isWin) {
+                SoundManager.playSuccess();
+            } else {
+                SoundManager.playFail();
+            }
+
+            // 计算奖励贝壳
+            const reward = isWin ? Math.floor(gameState.score * 0.5) + 20 : Math.floor(gameState.score * 0.3);
+            
+            // 保存游戏结果到云端
+            await saveGameResult(gameState.score, reward, isWin);
+            
+            // 显示结果弹窗
+            showResultModal(isWin, reward);
+        }
+
+        /**
+         * 显示结果弹窗
+         */
+        function showResultModal(isWin, reward) {
+            const overlay = document.getElementById('resultOverlay');
+            const icon = document.getElementById('resultIcon');
+            const title = document.getElementById('resultTitle');
+            const message = document.getElementById('resultMessage');
+
+            if (isWin) {
+                icon.textContent = '🎉';
+                title.textContent = '恭喜通关！';
+                message.textContent = `太棒了！用时 ${GAME_TIME - gameState.timeLeft} 秒完成目标！`;
+            } else {
+                icon.textContent = '😿';
+                title.textContent = '时间到';
+                message.textContent = `差一点就成功了！再接再厉哦~`;
+            }
+
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('finalReward').textContent = reward;
+
+            overlay.classList.add('show');
+        }
+
+        /**
+         * 重新开始游戏
+         */
+        function restartGame() {
+            document.getElementById('resultOverlay').classList.remove('show');
+            document.getElementById('startBtn').textContent = '开始游戏';
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('gameStatus').textContent = '准备开始';
+        }
+
+        /**
+         * 返回小游戏主页
+         */
+        function goBack() {
+            window.location.href = 'games.html';
+        }
+
+        /**
+         * 显示Toast提示
+         */
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        /**
+         * 延迟函数（Promise封装）
+         */
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // ========== 后端接口函数 ==========
+
+        /**
+         * 获取Token（从localStorage）
+         */
+        function getToken() {
+            return localStorage.getItem('token') || '';
+        }
+
+        /**
+         * 保存游戏结果到云端
+         */
+        async function saveGameResult(score, reward, isWin) {
+            const token = getToken();
+            if (!token) return;
+
+            try {
+                const response = await fetch('/api/game/match/save', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ score, reward, is_win: isWin })
+                });
+                return await response.json();
+            } catch (error) {
+                return { code: 500, message: '网络错误' };
+            }
+        }
+    </script>
+</body>
+</html>

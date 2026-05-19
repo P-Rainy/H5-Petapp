@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>伴宠 - 关卡中心</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .levels-page {
+            min-height: 100vh;
+            background: var(--background-color);
+            padding-bottom: 80px;
+        }
+        
+        /* 顶部标题栏 */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            padding: 20px;
+            color: var(--text-color);
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .header-subtitle {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        
+        /* 关卡网格 */
+        .levels-grid {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .level-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .level-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px var(--shadow-hover);
+        }
+        
+        .level-card:active {
+            transform: scale(0.97);
+        }
+        
+        .level-number {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--primary-color);
+            color: var(--text-color);
+            width: 28px;
+            height: 28px;
+            border-radius: var(--border-radius-full);
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .level-icon {
+            font-size: 55px;
+            margin-bottom: 12px;
+        }
+        
+        .level-name {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--text-color);
+        }
+        
+        .level-desc {
+            font-size: 12px;
+            color: var(--text-light);
+            line-height: 1.4;
+        }
+        
+        /* 关卡进度 */
+        .level-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-light);
+        }
+        
+        .level-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            border-radius: 0 2px 2px 0;
+        }
+        
+        /* 底部Tab栏 */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            box-shadow: 0 -4px 15px var(--shadow-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 100;
+        }
+        
+        .tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: none;
+            background: none;
+        }
+        
+        .tab-item.active {
+            color: var(--primary-dark);
+        }
+        
+        .tab-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .tab-label {
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        /* 关卡解锁提示 */
+        .lock-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: var(--border-radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .lock-icon {
+            font-size: 40px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="levels-page">
+        <!-- 顶部标题栏 -->
+        <div class="header">
+            <h1>🎮 关卡中心</h1>
+            <div class="header-subtitle">探索7大精彩关卡，与宠物一起成长</div>
+        </div>
+        
+        <!-- 关卡网格 -->
+        <div class="levels-grid">
+            <!-- 关卡1：宠物小屋 -->
+            <div class="level-card" onclick="navigateTo('house.html')">
+                <span class="level-number">1</span>
+                <div class="level-icon">🏠</div>
+                <div class="level-name">宠物小屋</div>
+                <div class="level-desc">装扮温馨小窝，打造专属空间</div>
+                <div class="level-progress">
+                    <div class="level-progress-fill" style="width: 100%"></div>
+                </div>
+            </div>
+            
+            <!-- 关卡2：日常互动 -->
+            <div class="level-card" onclick="navigateTo('daily.html')">
+                <span class="level-number">2</span>
+                <div class="level-icon">💕</div>
+                <div class="level-name">日常互动</div>
+                <div class="level-desc">喂食洗澡玩耍，陪伴成长每一天</div>
+                <div class="level-progress">
+                    <div class="level-progress-fill" style="width: 100%"></div>
+                </div>
+            </div>
+            
+            <!-- 关卡3：双人共养 -->
+            <div class="level-card" onclick="navigateTo('partner.html')">
+                <span class="level-number">3</span>
+                <div class="level-icon">👫</div>
+                <div class="level-name">双人共养</div>
+                <div class="level-desc">与TA一起养宠，分享快乐时光</div>
+                <div class="level-progress">
+                    <div class="level-progress-fill" style="width: 75%"></div>
+                </div>
+            </div>
+            
+            <!-- 关卡4：治愈游戏 -->
+            <div class="level-card" onclick="navigateTo('games.html')">
+                <span class="level-number">4</span>
+                <div class="level-icon">🎮</div>
+                <div class="level-name">治愈游戏</div>
+                <div class="level-desc">轻松休闲一刻，放松心情</div>
+                <div class="level-progress">
+                    <div class="level-progress-fill" style="width: 60%"></div>
+                </div>
+            </div>
+            
+            <!-- 关卡5：心情日记 -->
+            <div class="level-card" onclick="navigateTo('diary.html')">
+                <span class="level-number">5</span>
+                <div class="level-icon">📖</div>
+                <div class="level-name">心情日记</div>
+                <div class="level-desc">记录温暖瞬间，珍藏美好回忆</div>
+                <div class="level-progress">
+                    <div class="level-progress-fill" style="width: 50%"></div>
+                </div>
+            </div>
+            
+            <!-- 关卡6：户外散步 -->
+            <div class="level-card" onclick="navigateTo('walk.html')">
+                <span class="level-number">6</span>
+                <div class="level-icon">🌳</div>
+                <div class="level-name">户外散步</div>
+                <div class="level-desc">探索精彩世界，收集惊喜</div>
+                <div class="level-progress">
+                    <div class="level-progress-fill" style="width: 40%"></div>
+                </div>
+            </div>
+            
+            <!-- 关卡7：纪念日 -->
+            <div class="level-card" onclick="navigateTo('anniversary.html')">
+                <span class="level-number">7</span>
+                <div class="level-icon">💝</div>
+                <div class="level-name">纪念日</div>
+                <div class="level-desc">重要日子提醒，铭记美好时光</div>
+                <div class="level-progress">
+                    <div class="level-progress-fill" style="width: 30%"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 底部Tab栏 -->
+        <div class="tab-bar">
+            <button class="tab-item" onclick="navigateTo('main.html')">
+                <span class="tab-icon">🏠</span>
+                <span class="tab-label">首页</span>
+            </button>
+            <button class="tab-item active" onclick="navigateTo('levels.html')">
+                <span class="tab-icon">🎮</span>
+                <span class="tab-label">关卡</span>
+            </button>
+            <button class="tab-item" onclick="navigateTo('chat.html')">
+            <span class="tab-icon">�</span>
+            <span class="tab-label">聊天</span>
+        </button>
+            <button class="tab-item" onclick="navigateTo('profile.html')">
+                <span class="tab-icon">👤</span>
+                <span class="tab-label">我的</span>
+            </button>
+        </div>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script>
+        // 导航到指定页面
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+        
+        // 页面加载时检查登录状态
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!Utils.checkAuth()) return;
+        });
+    </script>
+</body>
+</html>

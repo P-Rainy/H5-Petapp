@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>伴宠 - 聊天互动</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .chat-page {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #E8F5E9 0%, #C8E6C9 50%, #A5D6A7 100%);
+            padding-bottom: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 顶部提示 */
+        .chat-header {
+            text-align: center;
+            padding: 20px;
+            color: #2E7D32;
+        }
+        
+        .chat-header h2 {
+            font-size: 18px;
+            margin: 0;
+        }
+        
+        .chat-header p {
+            font-size: 12px;
+            margin: 5px 0 0;
+            opacity: 0.8;
+        }
+        
+        /* 宠物区域 */
+        .pet-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 50vh;
+            position: relative;
+        }
+        
+        .pet-container {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        
+        .pet-container:active {
+            transform: scale(0.95);
+        }
+        
+        .pet-avatar {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #fff 0%, #f5f5f5 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 120px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: petBounce 2s ease-in-out infinite;
+            position: relative;
+        }
+        
+        .pet-avatar.talking {
+            animation: petTalk 0.1s ease-in-out infinite;
+        }
+        
+        .pet-avatar.listening {
+            animation: petListen 0.5s ease-in-out infinite;
+        }
+        
+        .pet-avatar.happy {
+            animation: petHappy 0.5s ease-in-out;
+        }
+        
+        .pet-avatar.sad {
+            animation: petSad 0.5s ease-in-out;
+        }
+        
+        @keyframes petBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes petTalk {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.02) rotate(-2deg); }
+            75% { transform: scale(1.02) rotate(2deg); }
+        }
+        
+        @keyframes petListen {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes petHappy {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+        
+        @keyframes petSad {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+        
+        /* 对话气泡 */
+        .speech-bubble {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 12px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            font-size: 16px;
+            max-width: 250px;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        
+        .speech-bubble.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-10px);
+        }
+        
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid white;
+        }
+        
+        /* 控制面板 */
+        .control-panel {
+            position: fixed;
+            bottom: 100px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+        }
+        
+        .control-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .control-btn span {
+            font-size: 10px;
+            margin-top: 2px;
+        }
+        
+        .mic-btn {
+            background: linear-gradient(135deg, #FF6B6B, #FF4757);
+            color: white;
+            width: 80px;
+            height: 80px;
+        }
+        
+        .mic-btn.listening {
+            animation: micPulse 1s ease-in-out infinite;
+        }
+        
+        @keyframes micPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            50% { box-shadow: 0 0 0 20px rgba(255, 107, 107, 0); }
+        }
+        
+        .pet-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+        }
+        
+        .action-btn {
+            background: linear-gradient(135deg, #74B9FF, #0984E3);
+            color: white;
+        }
+        
+        .action-btn:active {
+            transform: scale(0.9);
+        }
+        
+        /* 提示文字 */
+        .tip-text {
+            text-align: center;
+            color: #2E7D32;
+            font-size: 14px;
+            padding: 10px;
+            opacity: 0.8;
+        }
+        
+        /* 装饰元素 */
+        .decoration {
+            position: absolute;
+            font-size: 30px;
+            opacity: 0.5;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .decoration:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .decoration:nth-child(2) { top: 20%; right: 10%; animation-delay: 0.5s; }
+        .decoration:nth-child(3) { bottom: 30%; left: 5%; animation-delay: 1s; }
+        .decoration:nth-child(4) { bottom: 25%; right: 5%; animation-delay: 1.5s; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        /* 底部Tab栏 */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            box-shadow: 0 -4px 15px var(--shadow-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 100;
+        }
+        
+        .tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: none;
+            background: none;
+        }
+        
+        .tab-item.active {
+            color: var(--primary-dark);
+        }
+        
+        .tab-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+        
+        .tab-label {
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        /* 历史记录 */
+        .history-panel {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 300px;
+            height: 100vh;
+            background: white;
+            box-shadow: -4px 0 20px rgba(0, 0, 0, 0.2);
+            z-index: 150;
+            transition: right 0.3s;
+            overflow-y: auto;
+        }
+        
+        .history-panel.show {
+            right: 0;
+        }
+        
+        .history-header {
+            padding: 20px;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .history-list {
+            padding: 10px;
+        }
+        
+        .history-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .history-item .user {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+        
+        .history-item .pet-response {
+            font-size: 14px;
+            color: var(--text-color);
+        }
+        
+        /* 输入面板 */
+        .input-panel {
+            position: fixed;
+            bottom: 90px;
+            left: 15px;
+            right: 15px;
+            background: white;
+            border-radius: 25px;
+            padding: 5px;
+            display: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .input-panel.show {
+            display: flex;
+        }
+        
+        .input-panel input {
+            flex: 1;
+            border: none;
+            padding: 12px 15px;
+            font-size: 16px;
+            outline: none;
+            border-radius: 20px;
+        }
+        
+        .input-panel button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .input-panel button:active {
+            transform: scale(0.95);
+        }
+        
+        /* 切换按钮 */
+        .toggle-btn {
+            position: fixed;
+            bottom: 180px;
+            right: 15px;
+            background: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-page">
+        <!-- 装饰元素 -->
+        <div class="decoration">🌸</div>
+        <div class="decoration">🌿</div>
+        <div class="decoration">🌼</div>
+        <div class="decoration">🍃</div>
+        
+        <!-- 顶部提示 -->
+        <div class="chat-header">
+            <h2>🎤 跟宠聊天</h2>
+            <p>按住说话，宠物会学你说话哦~</p>
+        </div>
+        
+        <!-- 宠物区域 -->
+        <div class="pet-area">
+            <div class="pet-container" id="petContainer">
+                <div class="speech-bubble" id="speechBubble">你好呀~</div>
+                <div class="pet-avatar" id="petAvatar">🐱</div>
+            </div>
+        </div>
+        
+        <!-- 提示文字 -->
+        <div class="tip-text" id="tipText">👆 点击宠物摸摸它</div>
+        
+        <!-- 切换按钮 -->
+        <button class="toggle-btn" id="toggleBtn" onclick="toggleInputMode()">⌨️</button>
+        
+        <!-- 输入面板 -->
+        <div class="input-panel" id="inputPanel">
+            <input type="text" id="chatInput" placeholder="输入你想说的话..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendTextMessage()">发送</button>
+        </div>
+        
+        <!-- 控制面板 -->
+        <div class="control-panel">
+            <button class="control-btn pet-btn" onclick="petAction('pat')">
+                🤚
+                <span>抚摸</span>
+            </button>
+            <button class="control-btn mic-btn" id="micBtn" onclick="toggleMic()">
+                🎤
+                <span>说话</span>
+            </button>
+            <button class="control-btn action-btn" onclick="petAction('dance')">
+                💃
+                <span>跳舞</span>
+            </button>
+        </div>
+    </div>
+    
+    <!-- 底部Tab栏 -->
+    <div class="tab-bar">
+        <button class="tab-item" onclick="navigateTo('main.html')">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">首页</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('levels.html')">
+            <span class="tab-icon">🎮</span>
+            <span class="tab-label">关卡</span>
+        </button>
+        <button class="tab-item active" onclick="navigateTo('chat.html')">
+            <span class="tab-icon">💬</span>
+            <span class="tab-label">聊天</span>
+        </button>
+        <button class="tab-item" onclick="navigateTo('profile.html')">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">我的</span>
+        </button>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script>
+        let petEmoji = '🐱';
+        let isListening = false;
+        let recognition = null;
+        let speechHistory = [];
+        let isInputMode = false;
+        
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!Utils.checkAuth()) return;
+            
+            await loadPetInfo();
+            initSpeechRecognition();
+            initPetInteraction();
+            
+            // 显示欢迎语
+            setTimeout(() => {
+                showSpeech('你好呀！点击麦克风跟我说悄悄话~');
+            }, 500);
+        });
+        
+        // 加载宠物信息
+        async function loadPetInfo() {
+            try {
+                const result = await PetAPI.getInfo();
+                const pet = result.data;
+                
+                const typeEmojis = {
+                    'cat': '🐱',
+                    'dog': '🐶',
+                    'rabbit': '🐰',
+                    'turtle': '🐢'
+                };
+                
+                petEmoji = typeEmojis[pet.pet_type] || '🐱';
+                document.getElementById('petAvatar').textContent = petEmoji;
+            } catch (error) {
+                console.error('加载宠物信息失败:', error);
+            }
+        }
+        
+        // 初始化语音识别
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            
+            if (!SpeechRecognition) {
+                showSpeech('😢 浏览器不支持语音识别，请点击右下角键盘图标使用文字输入~');
+                document.getElementById('micBtn').style.background = '#ccc';
+                document.getElementById('toggleBtn').click(); // 自动切换到输入模式
+                return;
+            }
+            
+            try {
+                recognition = new SpeechRecognition();
+                
+                recognition.lang = 'zh-CN';
+                recognition.continuous = false;
+                recognition.interimResults = true;
+                
+                recognition.onstart = () => {
+                    isListening = true;
+                    document.getElementById('micBtn').classList.add('listening');
+                    document.getElementById('petAvatar').classList.add('listening');
+                    showSpeech('🎤 我在听你说...');
+                    updateTip('🎤 正在听，请说话...');
+                };
+                
+                recognition.onresult = (event) => {
+                    const results = event.results;
+                    const transcript = results[results.length - 1][0].transcript;
+                    
+                    // 实时显示正在说的话
+                    if (results[results.length - 1].isFinal) {
+                        console.log('识别结果:', transcript);
+                        handleUserSpeech(transcript);
+                    } else {
+                        showSpeech(transcript);
+                    }
+                };
+                
+                recognition.onerror = (event) => {
+                    console.error('语音识别错误:', event.error);
+                    isListening = false;
+                    document.getElementById('micBtn').classList.remove('listening');
+                    document.getElementById('petAvatar').classList.remove('listening');
+                    
+                    let errorMsg = '没听清，再说一次吧~';
+                    
+                    switch(event.error) {
+                        case 'not-allowed':
+                            errorMsg = '😿 请允许使用麦克风哦~';
+                            Utils.showToast('请允许麦克风权限');
+                            break;
+                        case 'no-speech':
+                            errorMsg = '🤔 没听到声音，再说一次吧~';
+                            break;
+                        case 'network':
+                            errorMsg = '🌐 网络出错了，试试文字输入吧~';
+                            break;
+                        case 'audio-capture':
+                            errorMsg = '🎙️ 没找到麦克风~';
+                            break;
+                    }
+                    
+                    showSpeech(errorMsg);
+                    updateTip('👆 点击麦克风重试，或使用文字输入');
+                };
+                
+                recognition.onend = () => {
+                    isListening = false;
+                    document.getElementById('micBtn').classList.remove('listening');
+                    document.getElementById('petAvatar').classList.remove('listening');
+                    updateTip('👆 再跟我说句话，或者摸摸它~');
+                };
+                
+            } catch (error) {
+                console.error('初始化语音识别失败:', error);
+                showSpeech('😿 语音功能出了点问题，使用文字输入吧~');
+                document.getElementById('toggleBtn').click();
+            }
+        }
+        
+        // 处理用户说的话
+        function handleUserSpeech(text) {
+            // 保存到历史
+            speechHistory.push({ user: text, pet: text });
+            
+            // 宠物跟着说
+            petSpeak(text);
+        }
+        
+        // 宠物说话（语音合成）
+        function petSpeak(text) {
+            const avatar = document.getElementById('petAvatar');
+            avatar.classList.add('talking');
+            
+            // 显示文字
+            showSpeech(text);
+            updateTip('🐱 宠物在学你说话~');
+            
+            // 语音合成
+            if ('speechSynthesis' in window) {
+                // 延迟一下确保之前的语音已停止
+                setTimeout(() => {
+                    speechSynthesis.cancel();
+                    
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'zh-CN';
+                    utterance.rate = 1.0;
+                    utterance.pitch = 1.1;
+                    utterance.volume = 1.0;
+                    
+                    // 等待语音列表加载
+                    const loadVoices = () => {
+                        const voices = speechSynthesis.getVoices();
+                        // 优先选择中文语音
+                        let selectedVoice = null;
+                        
+                        // 尝试匹配中文语音
+                        const zhVoices = voices.filter(v => 
+                            v.lang.includes('zh') || 
+                            v.lang.includes('CN') || 
+                            v.lang.includes('TW')
+                        );
+                        
+                        if (zhVoices.length > 0) {
+                            selectedVoice = zhVoices[0];
+                        } else {
+                            // 使用默认语音
+                            selectedVoice = voices[0];
+                        }
+                        
+                        if (selectedVoice) {
+                            utterance.voice = selectedVoice;
+                        }
+                        
+                        utterance.onend = () => {
+                            avatar.classList.remove('talking');
+                            updateTip('👆 再说一句话，或者摸摸它~');
+                        };
+                        
+                        utterance.onerror = (event) => {
+                            console.error('语音合成错误:', event.error);
+                            avatar.classList.remove('talking');
+                            // 即使语音失败，文字已经显示了
+                            updateTip('👆 再说一句话，或者摸摸它~');
+                        };
+                        
+                        try {
+                            speechSynthesis.speak(utterance);
+                        } catch (error) {
+                            console.error('播放语音失败:', error);
+                            avatar.classList.remove('talking');
+                        }
+                    };
+                    
+                    // 如果语音列表已加载，直接使用
+                    if (speechSynthesis.getVoices().length > 0) {
+                        loadVoices();
+                    } else {
+                        // 等待语音列表加载
+                        speechSynthesis.onvoiceschanged = loadVoices;
+                        // 设置超时
+                        setTimeout(loadVoices, 1000);
+                    }
+                }, 100);
+            } else {
+                // 如果不支持语音合成，仍然显示文字
+                setTimeout(() => {
+                    avatar.classList.remove('talking');
+                    updateTip('👆 文字已显示，可以继续说话或摸摸宠物~');
+                }, 2000);
+            }
+        }
+        
+        // 显示对话气泡
+        function showSpeech(text) {
+            const bubble = document.getElementById('speechBubble');
+            bubble.textContent = text;
+            bubble.classList.add('show');
+            
+            setTimeout(() => {
+                bubble.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 更新提示文字
+        function updateTip(text) {
+            document.getElementById('tipText').textContent = text;
+        }
+        
+        // 切换麦克风
+        function toggleMic() {
+            if (!recognition) {
+                Utils.showToast('浏览器不支持语音识别');
+                return;
+            }
+            
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+        
+        // 宠物动作
+        function petAction(action) {
+            const avatar = document.getElementById('petAvatar');
+            
+            switch(action) {
+                case 'pat':
+                    avatar.classList.add('happy');
+                    showSpeech('好舒服呀~');
+                    updateTip('🐱 被摸摸好开心！');
+                    setTimeout(() => avatar.classList.remove('happy'), 500);
+                    break;
+                    
+                case 'dance':
+                    avatar.style.animation = 'petBounce 0.3s ease-in-out infinite';
+                    showSpeech('来跳舞！💃');
+                    updateTip('🐱 宠物在跳舞~');
+                    setTimeout(() => {
+                        avatar.style.animation = 'petBounce 2s ease-in-out infinite';
+                    }, 3000);
+                    break;
+            }
+        }
+        
+        // 切换输入模式
+        function toggleInputMode() {
+            isInputMode = !isInputMode;
+            const inputPanel = document.getElementById('inputPanel');
+            const toggleBtn = document.getElementById('toggleBtn');
+            const micBtn = document.getElementById('micBtn');
+            
+            if (isInputMode) {
+                inputPanel.classList.add('show');
+                toggleBtn.textContent = '🎤';
+                micBtn.style.display = 'none';
+                document.getElementById('chatInput').focus();
+                updateTip('⌨️ 输入文字，宠物会学你说~');
+            } else {
+                inputPanel.classList.remove('show');
+                toggleBtn.textContent = '⌨️';
+                micBtn.style.display = 'flex';
+                updateTip('👆 点击麦克风或摸摸宠物');
+            }
+        }
+        
+        // 发送文本消息
+        function sendTextMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            
+            if (!text) {
+                Utils.showToast('请输入文字');
+                return;
+            }
+            
+            handleUserSpeech(text);
+            input.value = '';
+        }
+        
+        // 处理回车键
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendTextMessage();
+            }
+        }
+        
+        // 初始化宠物交互
+        function initPetInteraction() {
+            const container = document.getElementById('petContainer');
+            let touchTimeout;
+            
+            // 触摸开始
+            container.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const avatar = document.getElementById('petAvatar');
+                avatar.style.transform = 'scale(0.9)';
+                
+                touchTimeout = setTimeout(() => {
+                    // 长按触发语音
+                    toggleMic();
+                }, 500);
+            });
+            
+            // 触摸结束
+            container.addEventListener('touchend', () => {
+                clearTimeout(touchTimeout);
+                const avatar = document.getElementById('petAvatar');
+                avatar.style.transform = 'scale(1)';
+                
+                // 短按触发抚摸
+                petAction('pat');
+            });
+            
+            // 鼠标事件（桌面端支持）
+            container.addEventListener('mousedown', () => {
+                const avatar = document.getElementById('petAvatar');
+                avatar.style.transform = 'scale(0.9)';
+            });
+            
+            container.addEventListener('mouseup', () => {
+                const avatar = document.getElementById('petAvatar');
+                avatar.style.transform = 'scale(1)';
+                petAction('pat');
+            });
+        }
+        
+        // 导航
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+    </script>
+</body>
+</html>

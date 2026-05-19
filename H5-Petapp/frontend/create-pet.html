@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>创建你的宠物 - 伴宠</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .create-page {
+            min-height: 100vh;
+            background: var(--background-color);
+            padding-bottom: 100px;
+        }
+        
+        .create-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            padding: 30px 20px;
+            text-align: center;
+            color: var(--text-color);
+        }
+        
+        .create-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .create-subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        /* 宠物预览区 */
+        .pet-preview {
+            background: var(--card-bg);
+            margin: 20px;
+            border-radius: var(--border-radius-lg);
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 15px var(--shadow-color);
+        }
+        
+        .preview-container {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, var(--primary-light), var(--background-color));
+            border-radius: var(--border-radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 100px;
+            position: relative;
+            overflow: hidden;
+            transition: all var(--transition-normal);
+        }
+        
+        .preview-container::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 30%;
+            background: linear-gradient(to top, rgba(255, 214, 208, 0.3), transparent);
+        }
+        
+        /* 选项卡 */
+        .option-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 0 20px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .option-tab {
+            flex-shrink: 0;
+            padding: 10px 20px;
+            border: 2px solid var(--primary-light);
+            background: var(--card-bg);
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+        }
+        
+        .option-tab.active {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+        }
+        
+        /* 选项内容区 */
+        .option-section {
+            padding: 20px;
+        }
+        
+        .option-panel {
+            display: none;
+        }
+        
+        .option-panel.active {
+            display: block;
+        }
+        
+        /* 选项网格 */
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .option-item {
+            background: var(--card-bg);
+            border: 2px solid var(--primary-light);
+            border-radius: var(--border-radius-md);
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .option-item:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .option-item.selected {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+            box-shadow: 0 4px 12px rgba(255, 214, 208, 0.3);
+        }
+        
+        .option-icon {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+        
+        .option-label {
+            font-size: 12px;
+            color: var(--text-color);
+            font-weight: 600;
+        }
+        
+        /* 信息输入区 */
+        .info-section {
+            background: var(--card-bg);
+            margin: 20px;
+            border-radius: var(--border-radius-lg);
+            padding: 20px;
+        }
+        
+        .info-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-color);
+        }
+        
+        /* 完成按钮 */
+        .create-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: var(--card-bg);
+            box-shadow: 0 -4px 15px var(--shadow-color);
+        }
+        
+        .create-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: var(--text-color);
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .create-btn:active {
+            transform: scale(0.98);
+        }
+        
+        /* 样式选择器 */
+        .style-selector {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .style-item {
+            flex-shrink: 0;
+            width: 80px;
+            height: 80px;
+            border: 2px solid var(--primary-light);
+            border-radius: var(--border-radius-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .style-item.active {
+            border-color: var(--primary-color);
+            background: var(--primary-light);
+        }
+        
+        .style-icon {
+            font-size: 30px;
+            margin-bottom: 4px;
+        }
+        
+        .style-name {
+            font-size: 11px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="create-page">
+        <!-- 头部 -->
+        <div class="create-header">
+            <h1 class="create-title">🎨 捏造你的专属宠物</h1>
+            <p class="create-subtitle">完全自定义，打造独一无二的萌宠</p>
+        </div>
+        
+        <!-- 宠物预览 -->
+        <div class="pet-preview">
+            <div class="preview-container" id="petPreview">🐱</div>
+            <div id="petNameDisplay" style="font-size: 20px; font-weight: 700; color: var(--text-color);">
+                我的萌宠
+            </div>
+        </div>
+        
+        <!-- 选项卡 -->
+        <div class="option-tabs">
+            <button class="option-tab active" onclick="switchTab('type')">基础本体</button>
+            <button class="option-tab" onclick="switchTab('face')">五官配置</button>
+            <button class="option-tab" onclick="switchTab('accessory')">装扮配饰</button>
+            <button class="option-tab" onclick="switchTab('info')">基础信息</button>
+        </div>
+        
+        <!-- 选项内容 -->
+        <div class="option-section">
+            <!-- 基础本体 -->
+            <div class="option-panel active" id="type-panel">
+                <div class="option-grid">
+                    <div class="option-item selected" data-type="cat" onclick="selectPetType('cat', '🐱')">
+                        <div class="option-icon">🐱</div>
+                        <div class="option-label">小猫</div>
+                    </div>
+                    <div class="option-item" data-type="dog" onclick="selectPetType('dog', '🐶')">
+                        <div class="option-icon">🐶</div>
+                        <div class="option-label">小狗</div>
+                    </div>
+                    <div class="option-item" data-type="rabbit" onclick="selectPetType('rabbit', '🐰')">
+                        <div class="option-icon">🐰</div>
+                        <div class="option-label">兔子</div>
+                    </div>
+                    <div class="option-item" data-type="turtle" onclick="selectPetType('turtle', '🐢')">
+                        <div class="option-icon">🐢</div>
+                        <div class="option-label">乌龟</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 五官配置 -->
+            <div class="option-panel" id="face-panel">
+                <div class="option-grid">
+                    <div class="option-item selected" data-face="happy" onclick="selectFace('happy', '😊')">
+                        <div class="option-icon">😊</div>
+                        <div class="option-label">开心</div>
+                    </div>
+                    <div class="option-item" data-face="love" onclick="selectFace('love', '😍')">
+                        <div class="option-icon">😍</div>
+                        <div class="option-label">爱心</div>
+                    </div>
+                    <div class="option-item" data-face="sleepy" onclick="selectFace('sleepy', '😴')">
+                        <div class="option-icon">😴</div>
+                        <div class="option-label">困困</div>
+                    </div>
+                    <div class="option-item" data-face="cute" onclick="selectFace('cute', '🥰')">
+                        <div class="option-icon">🥰</div>
+                        <div class="option-label">卖萌</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 装扮配饰 -->
+            <div class="option-panel" id="accessory-panel">
+                <div class="option-grid">
+                    <div class="option-item selected" data-accessory="none" onclick="selectAccessory('none', '')">
+                        <div class="option-icon">🚫</div>
+                        <div class="option-label">无</div>
+                    </div>
+                    <div class="option-item" data-accessory="hat" onclick="selectAccessory('hat', '🎀')">
+                        <div class="option-icon">🎀</div>
+                        <div class="option-label">帽子</div>
+                    </div>
+                    <div class="option-item" data-accessory="glasses" onclick="selectAccessory('glasses', '👓')">
+                        <div class="option-icon">👓</div>
+                        <div class="option-label">眼镜</div>
+                    </div>
+                    <div class="option-item" data-accessory="bow" onclick="selectAccessory('bow', '🎀')">
+                        <div class="option-icon">🎀</div>
+                        <div class="option-label">蝴蝶结</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 基础信息 -->
+            <div class="option-panel" id="info-panel">
+                <div class="info-section">
+                    <div class="info-title">填写宠物信息</div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">宠物昵称</label>
+                        <input type="text" class="input-field" id="petName" placeholder="给宠物取个好听的名字" maxlength="20">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">性别</label>
+                        <div class="style-selector">
+                            <div class="style-item selected" data-gender="secret" onclick="selectGender('secret')">
+                                <div class="style-icon">🤫</div>
+                                <div class="style-name">保密</div>
+                            </div>
+                            <div class="style-item" data-gender="male" onclick="selectGender('male')">
+                                <div class="style-icon">♂️</div>
+                                <div class="style-name">弟弟</div>
+                            </div>
+                            <div class="style-item" data-gender="female" onclick="selectGender('female')">
+                                <div class="style-icon">♀️</div>
+                                <div class="style-name">妹妹</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="input-label">生日（选填）</label>
+                        <input type="date" class="input-field" id="petBirthday">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 完成按钮 -->
+        <div class="create-footer">
+            <button class="create-btn" onclick="createPet()">
+                ✨ 完成创建 ✨
+            </button>
+        </div>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script>
+        // 宠物数据
+        let petData = {
+            pet_type: 'cat',
+            pet_name: '',
+            gender: 'secret',
+            birthday: null,
+            constellation: null,
+            appearance: {
+                face: 'happy',
+                expression: '😊'
+            },
+            accessories: {
+                type: 'none',
+                icon: ''
+            },
+            background: 'default'
+        };
+        
+        // 切换选项卡
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.option-tab');
+            const panels = document.querySelectorAll('.option-panel');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            panels.forEach(p => p.classList.remove('active'));
+            
+            const tabMap = {
+                'type': 0,
+                'face': 1,
+                'accessory': 2,
+                'info': 3
+            };
+            
+            tabs[tabMap[tab]].classList.add('active');
+            panels[tabMap[tab]].classList.add('active');
+        }
+        
+        // 选择宠物类型
+        function selectPetType(type, emoji) {
+            petData.pet_type = type;
+            updatePreview(emoji);
+            
+            document.querySelectorAll('#type-panel .option-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            document.querySelector(`[data-type="${type}"]`).classList.add('selected');
+        }
+        
+        // 选择表情
+        function selectFace(face, emoji) {
+            petData.appearance.face = face;
+            petData.appearance.expression = emoji;
+            
+            document.querySelectorAll('#face-panel .option-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            document.querySelector(`[data-face="${face}"]`).classList.add('selected');
+        }
+        
+        // 选择配饰
+        function selectAccessory(type, icon) {
+            petData.accessories.type = type;
+            petData.accessories.icon = icon;
+            
+            document.querySelectorAll('#accessory-panel .option-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            document.querySelector(`[data-accessory="${type}"]`).classList.add('selected');
+        }
+        
+        // 选择性别
+        function selectGender(gender) {
+            petData.gender = gender;
+            
+            document.querySelectorAll('[data-gender]').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-gender="${gender}"]`).classList.add('active');
+        }
+        
+        // 更新预览
+        function updatePreview(baseEmoji) {
+            const preview = document.getElementById('petPreview');
+            preview.textContent = baseEmoji;
+            
+            // 添加配饰动画效果
+            if (petData.accessories.icon) {
+                preview.style.transform = 'scale(1.1)';
+            } else {
+                preview.style.transform = 'scale(1)';
+            }
+        }
+        
+        // 创建宠物
+        async function createPet() {
+            // 获取输入的名字
+            petData.pet_name = document.getElementById('petName').value.trim() || '我的萌宠';
+            petData.birthday = document.getElementById('petBirthday').value || null;
+            
+            // 计算星座
+            if (petData.birthday) {
+                const date = new Date(petData.birthday);
+                const month = date.getMonth() + 1;
+                const day = date.getDate();
+                petData.constellation = ConstellationCalc.getConstellation(month, day);
+            }
+            
+            // 显示加载提示
+            Utils.showToast('正在创建宠物...');
+            
+            try {
+                const result = await PetAPI.create(petData);
+                
+                Utils.showToast('宠物创建成功！');
+                
+                // 跳转到主界面
+                setTimeout(() => {
+                    window.location.href = 'main.html';
+                }, 1000);
+                
+            } catch (error) {
+                Utils.showToast(error.message || '创建失败，请重试');
+            }
+        }
+        
+        // 实时更新名字显示
+        document.getElementById('petName').addEventListener('input', function(e) {
+            const name = e.target.value.trim() || '我的萌宠';
+            document.getElementById('petNameDisplay').textContent = name;
+        });
+    </script>
+</body>
+</html>
